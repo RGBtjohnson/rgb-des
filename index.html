@@ -1,1196 +1,816 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>RGB Labor Planner — Embassy Suites Dallas Near the Galleria</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.7.0/dist/tabler-icons.min.css"/>
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <style>
-    *,*::before,*::after{box-sizing:border-box;}
-    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-         font-size:13px;background:#fff;color:#111827;}
-    input,select,button,textarea{
-      font-family:inherit;font-size:13px;
-      border:0.5px solid #d1d5db;border-radius:6px;
-      padding:5px 8px;background:#fff;color:#111827;outline:none;}
-    button{cursor:pointer;}
-    button:disabled{opacity:0.45;cursor:not-allowed;}
-    input:focus,select:focus{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,0.15);}
-    :root{
-      --color-background-primary:#fff;
-      --color-background-secondary:#f9fafb;
-      --color-background-info:#eff6ff;
-      --color-background-success:#f0fdf4;
-      --color-background-warning:#fffbeb;
-      --color-background-danger:#fef2f2;
-      --color-text-primary:#111827;
-      --color-text-secondary:#6b7280;
-      --color-text-info:#2563eb;
-      --color-text-success:#16a34a;
-      --color-text-warning:#d97706;
-      --color-text-danger:#dc2626;
-      --color-border-tertiary:rgba(0,0,0,0.12);
-      --color-border-secondary:rgba(0,0,0,0.2);
-      --color-border-primary:rgba(0,0,0,0.3);
-      --color-border-info:#93c5fd;
-      --color-border-success:#86efac;
-      --color-border-warning:#fcd34d;
-      --color-border-danger:#fca5a5;
-      --border-radius-md:6px;
-      --border-radius-lg:10px;
-      --border-radius-xl:14px;
-      --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-      --font-serif:Georgia,serif;
-      --font-mono:"SF Mono",monospace;
-    }
-    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
-  </style>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>RGB Labor Planner — Embassy Suites Dallas</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;background:#fff;color:#111827;}
+input,select,button{font-family:inherit;font-size:12px;border:1px solid #d1d5db;border-radius:6px;padding:4px 8px;background:#fff;color:#111827;cursor:pointer;}
+input[type=number]{text-align:center;}
+input:focus,select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.15);}
+button:hover{background:#f3f4f6;}
+button:disabled{opacity:.4;cursor:not-allowed;}
+table{border-collapse:collapse;width:100%;}
+th,td{border:1px solid #e5e7eb;padding:4px 6px;font-size:11px;}
+th{background:#f9fafb;font-weight:600;text-align:center;}
+td:first-child{text-align:left;}
+.badge{font-size:9px;padding:1px 5px;border-radius:3px;display:inline-block;}
+.badge-blue{background:#eff6ff;color:#2563eb;}
+.badge-gray{background:#f3f4f6;color:#6b7280;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:999;}
+.modal{background:#fff;border-radius:12px;border:1px solid #e5e7eb;padding:20px;width:320px;max-height:90vh;overflow-y:auto;box-shadow:0 12px 40px rgba(0,0,0,.2);}
+.modal h3{font-size:14px;font-weight:600;margin-bottom:14px;color:#111827;}
+.modal label{font-size:11px;color:#6b7280;display:block;margin-bottom:3px;margin-top:8px;}
+.modal input,.modal select{width:100%;}
+.modal .btn-row{display:flex;gap:8px;margin-top:14px;}
+.modal .btn-row button{flex:1;padding:8px;}
+.btn-primary{background:#2563eb!important;color:#fff!important;border-color:#2563eb!important;font-weight:500;}
+.btn-primary:hover{background:#1d4ed8!important;}
+.btn-danger{background:#fff5f5!important;color:#dc2626!important;border-color:#fca5a5!important;}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid #e5e7eb;flex-wrap:wrap;gap:6px;}
+.nav-left{display:flex;align-items:center;gap:8px;}
+.prop-name{font-weight:600;font-size:13px;}
+.prop-code{font-size:11px;color:#6b7280;margin-left:4px;}
+.nav-tabs{display:flex;gap:4px;flex-wrap:wrap;}
+.tab-btn{background:transparent;border:1px solid transparent;padding:4px 10px;font-size:11px;font-weight:400;border-radius:6px;}
+.tab-btn.active{background:#f3f4f6;border-color:#d1d5db;font-weight:500;}
+.week-nav{display:flex;align-items:center;gap:10px;padding:6px 14px;border-bottom:1px solid #e5e7eb;}
+.week-nav button{background:#2563eb;color:#fff;border:none;border-radius:7px;padding:5px 14px;font-size:16px;font-weight:700;}
+.week-label{font-size:13px;font-weight:500;}
+.content{padding:14px;overflow-x:auto;}
+.info-box{background:#f0f9ff;border:1px solid #bae6fd;border-radius:6px;padding:8px 12px;font-size:11px;color:#0369a1;margin-bottom:12px;}
+.section-title{font-size:12px;font-weight:500;color:#6b7280;margin:14px 0 6px;}
+.dept-header{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#f9fafb;cursor:pointer;user-select:none;border:1px solid #e5e7eb;border-radius:6px;margin-bottom:3px;}
+.dept-header:hover{background:#f3f4f6;}
+.dept-title{font-weight:500;font-size:12px;}
+.dept-count{font-size:11px;color:#6b7280;font-weight:400;margin-left:5px;}
+.ou-pos{color:#16a34a;font-weight:600;}
+.ou-neg{color:#2563eb;font-weight:600;}
+.ou-warn{color:#d97706;font-weight:600;}
+.ou-over{color:#dc2626;font-weight:600;}
+.shift-btn{font-size:10px;padding:3px 4px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:5px;}
+.shift-btn.has-shift{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:16px;}
+.kpi-card{background:#f9fafb;border-radius:8px;padding:12px;}
+.kpi-label{font-size:10px;color:#6b7280;margin-bottom:4px;}
+.kpi-value{font-size:20px;font-weight:600;}
+.emp-row{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid #e5e7eb;font-size:12px;}
+.emp-row:last-child{border-bottom:1px solid #e5e7eb;}
+.emp-actions{display:flex;gap:5px;flex-shrink:0;}
+.shift-list{display:flex;flex-direction:column;gap:4px;margin-bottom:14px;}
+.shift-option{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;font-size:13px;border:1px solid #e5e7eb;border-radius:8px;width:100%;background:#f9fafb;text-align:left;}
+.shift-option:hover{background:#eff6ff;border-color:#93c5fd;}
+.shift-option.selected{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:600;}
+.shift-option.selected:hover{background:#1d4ed8;}
+.shift-hrs{font-size:11px;color:#6b7280;}
+.shift-option.selected .shift-hrs{color:rgba(255,255,255,.75);}
+.custom-row{display:flex;gap:6px;margin-bottom:14px;}
+.custom-row input{flex:1;}
+.remove-btn{width:100%;padding:9px;color:#dc2626;background:#fff;border:1px solid #fca5a5;border-radius:8px;font-size:13px;}
+.remove-btn:hover{background:#fef2f2;}
+.day-picker{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;}
+.day-btn{font-size:11px;padding:4px 9px;border-radius:6px;}
+.day-btn.active{background:#2563eb;color:#fff;border-color:#2563eb;font-weight:500;}
+.actuals-table th{min-width:70px;}
+.actuals-table input{width:52px;}
+.totals-row{background:#f9fafb;font-weight:600;}
+.lp-row{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-top:1px solid #e5e7eb;font-size:12px;cursor:pointer;}
+.lp-row:hover{background:#f9fafb;}
+.lp-edit{background:#f9fafb;padding:10px 14px 12px;border-top:1px solid #e5e7eb;}
+.lp-edit-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.lp-edit-row label{font-size:11px;color:#6b7280;min-width:130px;}
+.lp-edit-row input{width:80px;text-align:center;}
+.hidden{display:none!important;}
+.lunch-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;}
+.export-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;}
+.btn-excel{background:#f0fdf4!important;color:#15803d!important;border-color:#86efac!important;font-weight:500;}
+.btn-excel:hover{background:#dcfce7!important;}
+.confirm-text{font-size:13px;color:#374151;margin-bottom:16px;}
+</style>
 </head>
 <body>
-  <div id="root"></div>
-  <script>
-    window.storage = {
-      get: async (key) => { const v=localStorage.getItem('rgb_'+key); return v?{key,value:v}:null; },
-      set: async (key,value) => { localStorage.setItem('rgb_'+key,value); return {key,value}; },
-      delete: async (key) => { localStorage.removeItem('rgb_'+key); return {key,deleted:true}; },
-      list: async (prefix) => { const keys=Object.keys(localStorage).filter(k=>k.startsWith('rgb_'+(prefix||''))).map(k=>k.replace('rgb_','')); return {keys}; }
-    };
-    window.XLSX = XLSX;
-  </script>
-  <script type="text/babel" data-presets="react">
-    const { useState, useEffect } = React;
-    const XLSX = window.XLSX;
 
+<div id="app"></div>
 
-// ── Days / helpers ────────────────────────────────────────────────────────────
+<script>
+// ── Data ──────────────────────────────────────────────────────────────────────
+const PROP = { id:"des", name:"Embassy Suites Dallas Near the Galleria", code:"DES" };
 const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
-function getSunISO(fromISO) {
-  const d = fromISO ? new Date(fromISO + "T12:00:00") : new Date();
-  d.setDate(d.getDate() - d.getDay());
-  return d.toISOString().slice(0,10);
-}
-function addD(iso, n) {
-  const d = new Date(iso + "T12:00:00");
-  d.setDate(d.getDate() + n);
-  return d.toISOString().slice(0,10);
-}
-function fmtD(iso) {
-  const d = new Date(iso + "T12:00:00");
-  return `${d.getMonth()+1}/${d.getDate()}`;
-}
-function fmtFull(iso) {
-  const d = new Date(iso + "T12:00:00");
-  return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
-}
-// Returns array of 7 ISO date strings for week starting at sunISO
-function weekDatesFor(sunISO) {
-  return Array.from({length:7}, (_,i) => addD(sunISO, i));
-}
-
-// ── Labor plan ────────────────────────────────────────────────────────────────
-function fdcTier(r){ return r<=66?10.29:r<=122?12.29:r<=177?15.28:18.29; }
-
-const DEFAULT_PLAN = {
-  departments:[
-    {id:"admin",name:"Admin & General",positions:[
-      {id:"gm",   name:"General Manager", type:"fixed",dailyHours:5.71,salaried:true},
-      {id:"acct1",name:"Accountant",      type:"fixed",dailyHours:{Sun:0,Mon:8,Tue:8,Wed:8,Thu:8,Fri:8,Sat:0}},
-    ]},
-    {id:"beverage",name:"F&B – Beverage",positions:[
-      {id:"bar",name:"Bartender",type:"fixed",dailyHours:6},
-    ]},
-    {id:"food",name:"F&B – Food",positions:[
-      {id:"cook",name:"Cook AM",type:"fixed",dailyHours:6},
-    ]},
-    {id:"maintenance",name:"Repair & Maintenance",positions:[
-      {id:"ceng",name:"Chief Engineer",       type:"fixed",dailyHours:5.71,salaried:true},
-      {id:"meng",name:"Maintenance Engineer", type:"fixed",dailyHours:8},
-    ]},
-    {id:"frontoffice",name:"Rooms – Front Office",positions:[
-      {id:"fdc", name:"Guest Service Rep",  type:"variable",fn:"fdc",mpr:null,basis:null,
-       label:"Tiered: ≤66=10.3h, ≤122=12.3h, ≤177=15.3h, 177+=18.3h"},
-      {id:"fom", name:"Front Desk Manager", type:"fixed",dailyHours:5.71,salaried:true},
-      {id:"naud",name:"Night Auditor",       type:"fixed",dailyHours:8},
-    ]},
-    {id:"laundry",name:"Rooms – Laundry",positions:[
-      {id:"latt",name:"Laundry Attendant",type:"variable",mpr:5,basis:"prev",label:"5 min/room (prev day)"},
-    ]},
-    {id:"housekeeping",name:"Rooms – Housekeeping",positions:[
-      {id:"exhk",  name:"Executive Housekeeper",    type:"fixed",   dailyHours:5.71,salaried:true},
-      {id:"exhkhr",name:"Exec Housekeeper Hourly",  type:"variable",mpr:4, basis:"prev",      label:"4 min/room (prev day)"},
-      {id:"hpfix", name:"Houseperson (Fixed)",       type:"fixed",   dailyHours:10},
-      {id:"hpvar", name:"Houseperson (Variable)",    type:"variable",mpr:5, basis:"roomsSold", label:"5 min/room sold"},
-      {id:"raco",  name:"Room Attendant – Checkout", type:"variable",mpr:30,basis:"checkouts", label:"30 min/checkout"},
-      {id:"raso",  name:"Room Attendant – Stayover", type:"variable",mpr:15,basis:"stayovers", label:"15 min/stayover"},
-    ]},
-    {id:"sales",name:"Sales & Marketing",positions:[
-      {id:"dos",name:"Director of Sales",           type:"fixed",dailyHours:5.71,salaried:true},
-      {id:"sco",name:"Sales & Service Coordinator", type:"fixed",
-       dailyHours:{Sun:0,Mon:8,Tue:8,Wed:8,Thu:8,Fri:8,Sat:0}},
-    ]},
-  ]
-};
+const DEFAULT_PLAN = [
+  {id:"admin",name:"Admin & General",positions:[
+    {id:"gm",   name:"General Manager",         type:"fixed",h:5.71,sal:true},
+    {id:"acct1",name:"Accountant",               type:"fixed",hByDay:{Sun:0,Mon:8,Tue:8,Wed:8,Thu:8,Fri:8,Sat:0}},
+  ]},
+  {id:"beverage",name:"F&B – Beverage",positions:[
+    {id:"bar",name:"Bartender",type:"fixed",h:6},
+  ]},
+  {id:"food",name:"F&B – Food",positions:[
+    {id:"cook",name:"Cook AM",type:"fixed",h:6},
+  ]},
+  {id:"maint",name:"Repair & Maintenance",positions:[
+    {id:"ceng",name:"Chief Engineer",       type:"fixed",h:5.71,sal:true},
+    {id:"meng",name:"Maintenance Engineer", type:"fixed",h:8},
+  ]},
+  {id:"fo",name:"Rooms – Front Office",positions:[
+    {id:"fdc", name:"Guest Service Rep",  type:"fdc",  label:"Tiered: ≤66=10.3h, ≤122=12.3h, ≤177=15.3h, 177+=18.3h"},
+    {id:"fom", name:"Front Desk Manager", type:"fixed",h:5.71,sal:true},
+    {id:"naud",name:"Night Auditor",       type:"fixed",h:8},
+  ]},
+  {id:"laundry",name:"Rooms – Laundry",positions:[
+    {id:"latt",name:"Laundry Attendant",type:"var",mpr:5,basis:"prev",label:"5 min/room (prev day)"},
+  ]},
+  {id:"hsk",name:"Rooms – Housekeeping",positions:[
+    {id:"exhk",  name:"Executive Housekeeper",    type:"fixed",h:5.71,sal:true},
+    {id:"exhkhr",name:"Exec Housekeeper Hourly",  type:"var",mpr:4,  basis:"prev",     label:"4 min/room (prev day)"},
+    {id:"hpfix", name:"Houseperson (Fixed)",       type:"fixed",h:10},
+    {id:"hpvar", name:"Houseperson (Variable)",    type:"var",mpr:5,  basis:"rooms",    label:"5 min/room sold"},
+    {id:"raco",  name:"Room Attendant – Checkout", type:"var",mpr:30, basis:"checkouts",label:"30 min/checkout"},
+    {id:"raso",  name:"Room Attendant – Stayover", type:"var",mpr:15, basis:"stayovers",label:"15 min/stayover"},
+  ]},
+  {id:"sales",name:"Sales & Marketing",positions:[
+    {id:"dos",name:"Director of Sales",           type:"fixed",h:5.71,sal:true},
+    {id:"sco",name:"Sales & Service Coordinator", type:"fixed",hByDay:{Sun:0,Mon:8,Tue:8,Wed:8,Thu:8,Fri:8,Sat:0}},
+  ]},
+];
 
 const DEFAULT_EMPS = [
-  {id:"e1", name:"SELBY, DONNA M",            deptId:"admin",        posId:"gm"},
-  {id:"e2", name:"POWELL, ROSE MARY",          deptId:"admin",        posId:"acct1"},
-  {id:"e3", name:"BENJAMIN, CRAIG L",          deptId:"beverage",     posId:"bar"},
-  {id:"e4", name:"OZENBERGER, WILLIAM R",      deptId:"beverage",     posId:"bar"},
-  {id:"e5", name:"CORTES PONCE, CARLOS",       deptId:"food",         posId:"cook"},
-  {id:"e6", name:"FLORES HERNANDEZ, YESICA Y", deptId:"food",         posId:"cook"},
-  {id:"e7", name:"FLORES, MARIA",              deptId:"food",         posId:"cook"},
-  {id:"e8", name:"MONTES MONTES, WENDY",       deptId:"food",         posId:"cook"},
-  {id:"e9", name:"MORALES ALVAREZ, LISBET",    deptId:"food",         posId:"cook"},
-  {id:"e10",name:"REYES ALCALA, ALISSON",      deptId:"food",         posId:"cook"},
-  {id:"e11",name:"SALAZAR, JORGE",             deptId:"food",         posId:"cook"},
-  {id:"e12",name:"TORRES ALBITER, EVELIA",     deptId:"food",         posId:"cook"},
-  {id:"e13",name:"ZHANG, THOMAS",              deptId:"maintenance",  posId:"ceng"},
-  {id:"e14",name:"LOGAN, BLAIR C",             deptId:"maintenance",  posId:"meng"},
-  {id:"e15",name:"MUNOZ, SILVINO",             deptId:"maintenance",  posId:"meng"},
-  {id:"e16",name:"ROMERO CARDOZO, RENZO J",    deptId:"maintenance",  posId:"meng"},
-  {id:"e17",name:"DAVIS, ANTOINETTE",          deptId:"frontoffice",  posId:"fdc"},
-  {id:"e18",name:"AVILES MURILLO, YAQUELIN T", deptId:"frontoffice",  posId:"fdc"},
-  {id:"e19",name:"ROACH, BRANDY",              deptId:"frontoffice",  posId:"fom"},
-  {id:"e20",name:"AMIN, FARAH",                deptId:"frontoffice",  posId:"naud"},
-  {id:"e21",name:"LUNA, XAVIER",               deptId:"laundry",      posId:"latt"},
-  {id:"e22",name:"PARKER, BRIERRA",            deptId:"housekeeping", posId:"exhk"},
-  {id:"e23",name:"GARCIA, ALEXANDRIA",         deptId:"housekeeping", posId:"exhkhr"},
-  {id:"e24",name:"CARDONA FERRER, CARLOS D",   deptId:"housekeeping", posId:"hpvar"},
-  {id:"e25",name:"GARCIA, MANUEL",             deptId:"housekeeping", posId:"hpvar"},
-  {id:"e26",name:"MARTINEZ REYES, HECTOR",     deptId:"housekeeping", posId:"hpvar"},
-  {id:"e27",name:"ALVARADO, LUZ",              deptId:"housekeeping", posId:"raco"},
-  {id:"e28",name:"CAMPOS, ANI L",              deptId:"housekeeping", posId:"raco"},
-  {id:"e29",name:"CONTRERAS, LETICIA",         deptId:"housekeeping", posId:"raco"},
-  {id:"e30",name:"SESSION, LASHONDA R",        deptId:"housekeeping", posId:"raco"},
-  {id:"e31",name:"TORRES, NICANDRA",           deptId:"housekeeping", posId:"raco"},
-  {id:"e32",name:"URDANETA, CAMILA",           deptId:"housekeeping", posId:"raco"},
-  {id:"e33",name:"VILLA, MARGARITA",           deptId:"housekeeping", posId:"raco"},
-  {id:"e34",name:"JONES, JATEVALAN",           deptId:"sales",        posId:"dos"},
-  {id:"e35",name:"DUKES, KIMBERLY R",          deptId:"sales",        posId:"sco"},
-  {id:"e36",name:"TATE, SYMONE",               deptId:"sales",        posId:"sco"},
+  {id:"e1", name:"SELBY, DONNA M",            dept:"admin",   pos:"gm"},
+  {id:"e2", name:"POWELL, ROSE MARY",          dept:"admin",   pos:"acct1"},
+  {id:"e3", name:"BENJAMIN, CRAIG L",          dept:"beverage",pos:"bar"},
+  {id:"e4", name:"OZENBERGER, WILLIAM R",      dept:"beverage",pos:"bar"},
+  {id:"e5", name:"CORTES PONCE, CARLOS",       dept:"food",    pos:"cook"},
+  {id:"e6", name:"FLORES HERNANDEZ, YESICA Y", dept:"food",    pos:"cook"},
+  {id:"e7", name:"FLORES, MARIA",              dept:"food",    pos:"cook"},
+  {id:"e8", name:"MONTES MONTES, WENDY",       dept:"food",    pos:"cook"},
+  {id:"e9", name:"MORALES ALVAREZ, LISBET",    dept:"food",    pos:"cook"},
+  {id:"e10",name:"REYES ALCALA, ALISSON",      dept:"food",    pos:"cook"},
+  {id:"e11",name:"SALAZAR, JORGE",             dept:"food",    pos:"cook"},
+  {id:"e12",name:"TORRES ALBITER, EVELIA",     dept:"food",    pos:"cook"},
+  {id:"e13",name:"ZHANG, THOMAS",              dept:"maint",   pos:"ceng"},
+  {id:"e14",name:"LOGAN, BLAIR C",             dept:"maint",   pos:"meng"},
+  {id:"e15",name:"MUNOZ, SILVINO",             dept:"maint",   pos:"meng"},
+  {id:"e16",name:"ROMERO CARDOZO, RENZO J",    dept:"maint",   pos:"meng"},
+  {id:"e17",name:"DAVIS, ANTOINETTE",          dept:"fo",      pos:"fdc"},
+  {id:"e18",name:"AVILES MURILLO, YAQUELIN T", dept:"fo",      pos:"fdc"},
+  {id:"e19",name:"ROACH, BRANDY",              dept:"fo",      pos:"fom"},
+  {id:"e20",name:"AMIN, FARAH",                dept:"fo",      pos:"naud"},
+  {id:"e21",name:"LUNA, XAVIER",               dept:"laundry", pos:"latt"},
+  {id:"e22",name:"PARKER, BRIERRA",            dept:"hsk",     pos:"exhk"},
+  {id:"e23",name:"GARCIA, ALEXANDRIA",         dept:"hsk",     pos:"exhkhr"},
+  {id:"e24",name:"CARDONA FERRER, CARLOS D",   dept:"hsk",     pos:"hpvar"},
+  {id:"e25",name:"GARCIA, MANUEL",             dept:"hsk",     pos:"hpvar"},
+  {id:"e26",name:"MARTINEZ REYES, HECTOR",     dept:"hsk",     pos:"hpvar"},
+  {id:"e27",name:"ALVARADO, LUZ",              dept:"hsk",     pos:"raco"},
+  {id:"e28",name:"CAMPOS, ANI L",              dept:"hsk",     pos:"raco"},
+  {id:"e29",name:"CONTRERAS, LETICIA",         dept:"hsk",     pos:"raco"},
+  {id:"e30",name:"SESSION, LASHONDA R",        dept:"hsk",     pos:"raco"},
+  {id:"e31",name:"TORRES, NICANDRA",           dept:"hsk",     pos:"raco"},
+  {id:"e32",name:"URDANETA, CAMILA",           dept:"hsk",     pos:"raco"},
+  {id:"e33",name:"VILLA, MARGARITA",           dept:"hsk",     pos:"raco"},
+  {id:"e34",name:"JONES, JATEVALAN",           dept:"sales",   pos:"dos"},
+  {id:"e35",name:"DUKES, KIMBERLY R",          dept:"sales",   pos:"sco"},
+  {id:"e36",name:"TATE, SYMONE",               dept:"sales",   pos:"sco"},
 ];
 
 const DEFAULT_SHIFTS = [
-  {id:"s1", label:"5a – 1:30p", hours:8},  {id:"s2", label:"6a – 2:30p", hours:8},
-  {id:"s3", label:"7a – 3p",    hours:8},  {id:"s4", label:"7a – 3:30p", hours:8.5},
-  {id:"s5", label:"8a – 4:30p", hours:8},  {id:"s6", label:"9a – 5:30p", hours:8},
-  {id:"s7", label:"3p – 11p",   hours:8},  {id:"s8", label:"4p – 10p",   hours:6},
-  {id:"s9", label:"4p – 12a",   hours:8},  {id:"s10",label:"5p – 11p",   hours:6},
-  {id:"s11",label:"10p – 6a",   hours:8},  {id:"s12",label:"11p – 7a",   hours:8},
+  {id:"s1", label:"5a – 1:30p", h:8},  {id:"s2", label:"6a – 2:30p", h:8},
+  {id:"s3", label:"7a – 3p",    h:8},  {id:"s4", label:"7a – 3:30p", h:8.5},
+  {id:"s5", label:"8a – 4:30p", h:8},  {id:"s6", label:"9a – 5:30p", h:8},
+  {id:"s7", label:"3p – 11p",   h:8},  {id:"s8", label:"4p – 10p",   h:6},
+  {id:"s9", label:"4p – 12a",   h:8},  {id:"s10",label:"5p – 11p",   h:6},
+  {id:"s11",label:"10p – 6a",   h:8},  {id:"s12",label:"11p – 7a",   h:8},
 ];
 
 // ── Storage ───────────────────────────────────────────────────────────────────
-async function sget(key){
-  try{const r=await Promise.race([window.storage.get(key),new Promise(r=>setTimeout(()=>r(null),2000))]);
-    return r?JSON.parse(r.value):null;}catch{return null;}
+const PFX = "des_v1_";
+function ls(k,def){try{const v=localStorage.getItem(PFX+k);return v?JSON.parse(v):def;}catch{return def;}}
+function ss(k,v){try{localStorage.setItem(PFX+k,JSON.stringify(v));}catch{}}
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let state = {
+  tab: "forecast",
+  setupTab: "employees",
+  sunISO: getSun(),
+  fc: ls("fc",{}),
+  sched: ls("sched",{}),
+  actuals: ls("actuals",{}),
+  emps: ls("emps", DEFAULT_EMPS),
+  plan: ls("plan", DEFAULT_PLAN),
+  shifts: ls("shifts", DEFAULT_SHIFTS),
+  lunch: ls("lunch", true),
+  expanded: {},
+  actualsDay: null,
+  modal: null,  // {type, ...data}
+};
+
+function getSun(iso){
+  const d = iso ? new Date(iso+"T12:00:00") : new Date();
+  d.setDate(d.getDate()-d.getDay()); return d.toISOString().slice(0,10);
 }
-async function sset(key,val){
-  try{await Promise.race([window.storage.set(key,JSON.stringify(val)),new Promise(r=>setTimeout(r,1000))]);}catch{}
+function addD(iso,n){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function fmtD(iso){const d=new Date(iso+"T12:00:00");return`${d.getMonth()+1}/${d.getDate()}`;}
+function fmtFull(iso){const d=new Date(iso+"T12:00:00");return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}
+function dayName(iso){return DAYS[new Date(iso+"T12:00:00").getDay()];}
+
+function wkISOs(){return Array.from({length:7},(_,i)=>addD(state.sunISO,i));}
+
+// ── Labor calcs ───────────────────────────────────────────────────────────────
+function fdcH(r){return r<=66?10.29:r<=122?12.29:r<=177?15.28:18.29;}
+
+function stdH(pos, iso){
+  const fc = getFc(iso);
+  const dn = dayName(iso);
+  if(pos.type==="fixed") return pos.hByDay ? (pos.hByDay[dn]||0) : (pos.h||0);
+  if(pos.type==="fdc")   return fdcH(fc.rooms||0);
+  const b = pos.basis;
+  const v = b==="prev"?fc.prev:b==="rooms"?fc.rooms:b==="checkouts"?fc.checkouts:b==="stayovers"?fc.stayovers:0;
+  return ((v||0)*(pos.mpr||0))/60;
 }
 
-// ── Std hours calculator ──────────────────────────────────────────────────────
-function calcStd(pos, dayName, fc) {
-  if (pos.type==="fixed") {
-    const h=pos.dailyHours;
-    return typeof h==="object" ? (h[dayName]??0) : h;
+function getFc(iso){
+  const r = state.fc[iso]||{};
+  return {...r, prev:(r.checkouts||0)+(r.stayovers||0)};
+}
+
+function effH(sh){ return sh ? (state.lunch ? Math.max(0,sh.h-0.5) : sh.h) : 0; }
+
+function deptStd(dept, iso){ return dept.positions.reduce((s,p)=>s+stdH(p,iso),0); }
+function deptSched(dept, iso){
+  return state.emps.filter(e=>e.dept===dept.id).reduce((s,e)=>{
+    const p=dept.positions.find(p=>p.id===e.pos); return s+(p?effH(getShift(e.id,p.id,iso)):0);},0);
+}
+function totalStd(iso){ return state.plan.reduce((s,d)=>s+deptStd(d,iso),0); }
+function totalSched(iso){ return state.plan.reduce((s,d)=>s+deptSched(d,iso),0); }
+function ouVal(iso){ return totalSched(iso)-totalStd(iso); }
+
+function hskMPOR(iso){
+  const hsk=state.plan.find(d=>d.id==="hsk");
+  const rooms=getFc(iso).rooms||0;
+  if(!hsk||!rooms) return 0;
+  return Math.round((deptSched(hsk,iso)*60)/rooms);
+}
+
+function getShift(eid,pid,iso){ return state.sched[`${eid}__${pid}__${iso}`]||null; }
+function setShift(eid,pid,iso,val){ state.sched[`${eid}__${pid}__${iso}`]=val; ss("sched",state.sched); }
+
+function getActual(iso,eid){ return state.actuals[`${iso}__${eid}`]||{co:0,so:0,dc:0,ren:0,dnd:0,mins:0}; }
+function setActual(iso,eid,field,val){
+  const k=`${iso}__${eid}`;
+  state.actuals[k]={...getActual(iso,eid),[field]:parseInt(val)||0};
+  ss("actuals",state.actuals);
+}
+function cntdRooms(a){return(a.co||0)+(a.so||0)+(a.dc||0)+(a.ren||0);}
+
+function ouClass(v){return v<-0.5?"ou-neg":v>4?"ou-over":v>1?"ou-warn":"ou-pos";}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function render(){
+  document.getElementById("app").innerHTML = buildApp();
+  attachEvents();
+}
+
+function buildApp(){
+  const isos = wkISOs();
+  const yr = new Date(isos[0]+"T12:00:00").getFullYear();
+
+  // Init actualsDay
+  if(!state.actualsDay) state.actualsDay = isos[0];
+
+  return `
+  ${buildNav()}
+  ${state.tab !== "setup" ? buildWeekNav(isos, yr) : ""}
+  <div class="content">
+    ${state.tab==="forecast" ? buildForecast(isos) : ""}
+    ${state.tab==="schedule" ? buildSchedule(isos) : ""}
+    ${state.tab==="review"   ? buildReview(isos)   : ""}
+    ${state.tab==="actuals"  ? buildActuals(isos)  : ""}
+    ${state.tab==="setup"    ? buildSetup()         : ""}
+  </div>
+  ${buildModal()}
+  `;
+}
+
+function buildNav(){
+  const tabs=[
+    {id:"forecast",label:"① Forecast"},
+    {id:"schedule",label:"② Schedule"},
+    {id:"review",  label:"③ Review"},
+    {id:"actuals", label:"④ HSK Actuals"},
+  ];
+  return `<div class="nav">
+    <div class="nav-left">
+      <span style="font-size:10px;font-weight:500;letter-spacing:.08em;color:#6b7280;text-transform:uppercase">RGB</span>
+      <span class="prop-name">${PROP.name}</span>
+      <span class="prop-code">${PROP.code}</span>
+    </div>
+    <div class="nav-tabs">
+      ${tabs.map(t=>`<button class="tab-btn${state.tab===t.id&&state.tab!=="setup"?" active":""}" onclick="switchTab('${t.id}')">${t.label}</button>`).join("")}
+      <button class="tab-btn${state.tab==="setup"?" active":""}" onclick="switchTab('setup')">⚙ Setup</button>
+    </div>
+  </div>`;
+}
+
+function buildWeekNav(isos, yr){
+  return `<div class="week-nav">
+    <button onclick="prevWeek()">‹</button>
+    <span class="week-label">Week of ${fmtD(isos[0])} – ${fmtD(isos[6])}, ${yr}</span>
+    <button onclick="nextWeek()">›</button>
+  </div>`;
+}
+
+// ── Forecast ──────────────────────────────────────────────────────────────────
+function buildForecast(isos){
+  const rows=[
+    {k:"rooms",lb:"Rooms sold"},
+    {k:"checkouts",lb:"Checkouts"},
+    {k:"stayovers",lb:"Stayovers"},
+    {k:"occupancy",lb:"Occupancy %"},
+  ];
+  const dHeaders = isos.map((iso,i)=>`<th>${dayName(iso)}<br><span style="font-weight:400;color:#6b7280;font-size:10px">${fmtD(iso)}</span></th>`).join("");
+  const inputRows = rows.map(row=>`<tr>
+    <td style="color:#6b7280">${row.lb}</td>
+    ${isos.map(iso=>`<td><input type="number" min="0" value="${(state.fc[iso]||{})[row.k]||""}" onchange="setFc('${iso}','${row.k}',this.value)"/></td>`).join("")}
+  </tr>`).join("");
+  const prevRow=`<tr style="background:#f0f9ff"><td style="color:#0369a1;font-size:10px">↳ Prev day rooms (auto)</td>${isos.map(iso=>`<td style="color:#0369a1;font-size:10px;text-align:center">${getFc(iso).prev||0}</td>`).join("")}</tr>`;
+  const stdRow=`<tr style="background:#f9fafb;font-weight:600"><td>Total standard hrs</td>${isos.map(iso=>`<td>${totalStd(iso).toFixed(1)}</td>`).join("")}</tr>`;
+
+  const deptRows = state.plan.map(d=>`<tr><td>${d.name}</td>${isos.map(iso=>`<td>${deptStd(d,iso).toFixed(1)}</td>`).join("")}</tr>`).join("");
+
+  return `<div class="info-box">Enter rooms sold, checkouts, and stayovers. DNDs and deep cleans go in <strong>HSK Actuals</strong>. Prev day rooms auto-calculates.</div>
+  <table><thead><tr><th style="text-align:left">Forecast inputs</th>${dHeaders}</tr></thead>
+  <tbody>${inputRows}${prevRow}${stdRow}</tbody></table>
+  <div class="section-title">Standard hours by department</div>
+  <table><thead><tr><th style="text-align:left">Department</th>${isos.map(iso=>`<th>${dayName(iso)}</th>`).join("")}</tr></thead>
+  <tbody>${deptRows}</tbody></table>
+  <div style="display:flex;justify-content:flex-end;margin-top:12px">
+    <button class="btn-primary" onclick="switchTab('schedule')">Continue to Schedule →</button>
+  </div>`;
+}
+
+// ── Schedule ──────────────────────────────────────────────────────────────────
+function buildSchedule(isos){
+  const dHeaders = isos.map((iso,i)=>`<th>${dayName(iso)}<br><span style="font-weight:400;font-size:9px;color:#6b7280">${fmtD(iso)}</span></th>`).join("");
+
+  const sumRows=[
+    ["Scheduled hrs", isos.map(iso=>totalSched(iso).toFixed(1)), false],
+    ["Standard hrs",  isos.map(iso=>totalStd(iso).toFixed(1)),  false],
+  ].map(([lb,vals,_])=>`<tr><td style="font-weight:500">${lb}</td>${vals.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("");
+
+  const ouRow=`<tr style="background:#f9fafb"><td style="font-weight:600">Over / Under</td>${isos.map(iso=>{const v=ouVal(iso);return`<td class="${ouClass(v)}">${v>0?"+":""}${v.toFixed(1)}</td>`;}).join("")}</tr>`;
+
+  const deptBlocks = state.plan.map(dept=>{
+    const de = state.emps.filter(e=>e.dept===dept.id);
+    const open = state.expanded[dept.id]!==false;
+    const stdRow=`<tr style="background:#f0f9ff"><td style="color:#0369a1;font-size:10px">Budget hrs</td>${isos.map(iso=>`<td style="color:#0369a1;font-size:10px">${deptStd(dept,iso).toFixed(1)}</td>`).join("")}</tr>`;
+    const empRows = de.map(emp=>{
+      const p=dept.positions.find(p=>p.id===emp.pos);
+      if(!p) return "";
+      const wkH=isos.reduce((s,iso)=>s+effH(getShift(emp.id,p.id,iso)),0);
+      const cells=isos.map(iso=>{
+        const sh=getShift(emp.id,p.id,iso);
+        return`<td><button class="shift-btn${sh?" has-shift":""}" onclick="openShiftModal('${emp.id}','${p.id}','${iso}')">${sh?sh.label:"+ shift"}</button></td>`;
+      }).join("");
+      return`<tr><td><div style="font-weight:500;font-size:11px">${emp.name}</div><div style="font-size:10px;color:#6b7280">${p.name} · ${wkH.toFixed(1)}h</div></td>${cells}</tr>`;
+    }).join("");
+    const ouDeptRow=`<tr style="background:#f9fafb"><td style="font-weight:500;font-size:10px">Over / Under</td>${isos.map(iso=>{const v=deptSched(dept,iso)-deptStd(dept,iso);return`<td class="${deptSched(dept,iso)>0?ouClass(v):""}"><small>${deptSched(dept,iso)>0?(v>0?"+":"")+v.toFixed(1):"—"}</small></td>`;}).join("")}</tr>`;
+    const tableInner = open ? `<div style="overflow-x:auto"><table><thead><tr><th style="text-align:left;min-width:150px">Employee</th>${dHeaders}</tr></thead><tbody>${stdRow}${de.length?empRows:"<tr><td colspan='8' style='color:#9ca3af;font-style:italic;padding:8px'>No employees — add in Setup</td></tr>"}${ouDeptRow}</tbody></table></div>` : "";
+    return `<div style="margin-bottom:6px">
+      <div class="dept-header" onclick="toggleDept('${dept.id}')">
+        <span class="dept-title">${dept.name}<span class="dept-count">(${de.length})</span></span>
+        <span>${open?"▲":"▼"}</span>
+      </div>
+      ${tableInner}
+    </div>`;
+  }).join("");
+
+  const lunchCheck=`<div class="lunch-row">
+    <label><input type="checkbox" ${state.lunch?"checked":""} onchange="toggleLunch(this.checked)"/> Deduct 30-min lunch from all shifts</label>
+    <span style="color:#6b7280;font-size:11px">(8h shift = ${state.lunch?"7.5":"8.0"}h counted)</span>
+  </div>`;
+
+  return `${lunchCheck}
+  <table style="margin-bottom:8px"><thead><tr><th style="text-align:left;min-width:150px"> </th>${dHeaders}</tr></thead><tbody>${sumRows}${ouRow}</tbody></table>
+  ${deptBlocks}
+  <div style="display:flex;justify-content:flex-end;margin-top:10px">
+    <button class="btn-primary" onclick="switchTab('review')">Review & Publish →</button>
+  </div>`;
+}
+
+// ── Review ────────────────────────────────────────────────────────────────────
+function buildReview(isos){
+  const totalBudget=isos.reduce((s,iso)=>s+totalStd(iso),0);
+  const totalSch=isos.reduce((s,iso)=>s+totalSched(iso),0);
+  const totalOU=isos.reduce((s,iso)=>s+ouVal(iso),0);
+  const mpors=isos.map(iso=>hskMPOR(iso)).filter(v=>v>0);
+  const avgMPOR=mpors.length?Math.round(mpors.reduce((a,b)=>a+b,0)/mpors.length):0;
+  const dHeaders=isos.map((iso,i)=>`<th>${dayName(iso)}<br><span style="font-weight:400;font-size:9px;color:#6b7280">${fmtD(iso)}</span></th>`).join("");
+
+  const kpis=`<div class="kpi-grid">
+    ${[
+      {lb:"Budget hrs",v:totalBudget.toFixed(1)},
+      {lb:"Scheduled hrs",v:totalSch.toFixed(1)},
+      {lb:"Week over/under",v:(totalOU>0?"+":"")+totalOU.toFixed(1)},
+      {lb:"Avg HSK MPOR",v:avgMPOR>0?avgMPOR+" min":"—"},
+    ].map(c=>`<div class="kpi-card"><div class="kpi-label">${c.lb}</div><div class="kpi-value">${c.v}</div></div>`).join("")}
+  </div>`;
+
+  const deptRows=state.plan.map(dept=>`<tr>
+    <td style="font-weight:500">${dept.name}</td>
+    ${isos.map(iso=>{
+      const std=deptStd(dept,iso),sch=deptSched(dept,iso),v=sch-std;
+      return`<td><div style="font-weight:500">${sch.toFixed(1)}</div><div style="font-size:9px;color:#6b7280">/${std.toFixed(1)}</div>${sch>0?`<div style="font-size:9px" class="${ouClass(v)}">${v>0?"+":""}${v.toFixed(1)}</div>`:""}`;
+    }).join("")}
+  </tr>`).join("");
+  const mporRow=`<tr style="background:#f9fafb"><td style="font-weight:600">HSK MPOR</td>${isos.map(iso=>`<td style="font-weight:600">${hskMPOR(iso)>0?hskMPOR(iso)+" min":"—"}</td>`).join("")}</tr>`;
+
+  return `${kpis}
+  <table><thead><tr><th style="text-align:left">Department</th>${dHeaders}</tr></thead>
+  <tbody>${deptRows}${mporRow}</tbody></table>
+  <div class="export-row">
+    <button onclick="switchTab('schedule')">← Back</button>
+    <button onclick="printSchedule()" style="border-color:#d1d5db">🖨 Print / PDF</button>
+    <button class="btn-excel" onclick="exportCSV()">📊 Export CSV (Excel)</button>
+    <button class="btn-primary">✓ Publish Schedule</button>
+  </div>`;
+}
+
+// ── HSK Actuals ───────────────────────────────────────────────────────────────
+function buildActuals(isos){
+  if(!isos.includes(state.actualsDay)) state.actualsDay=isos[0];
+  const iso = state.actualsDay;
+  const hskRAs = state.emps.filter(e=>e.dept==="hsk"&&["raco","raso"].includes(e.pos));
+
+  const dayPicker=`<div class="day-picker">${isos.map(i=>`<button class="day-btn${i===iso?" active":""}" onclick="setActualsDay('${i}')">${dayName(i)} ${fmtD(i)}</button>`).join("")}</div>`;
+
+  const allA=hskRAs.map(e=>getActual(iso,e.id));
+  const totCo=allA.reduce((s,a)=>s+(a.co||0),0);
+  const totSo=allA.reduce((s,a)=>s+(a.so||0),0);
+  const totDc=allA.reduce((s,a)=>s+(a.dc||0),0);
+  const totRen=allA.reduce((s,a)=>s+(a.ren||0),0);
+  const totDnd=allA.reduce((s,a)=>s+(a.dnd||0),0);
+  const totMins=allA.reduce((s,a)=>s+(a.mins||0),0);
+  const totCounted=totCo+totSo+totDc+totRen;
+  const aMPOR=totCounted>0?Math.round(totMins/totCounted):0;
+  const bMPOR=hskMPOR(iso);
+
+  const cards=`<div class="kpi-grid">${[
+    {lb:"Checkout",v:totCo},{lb:"Stayover",v:totSo},
+    {lb:"Deep clean",v:totDc},{lb:"Renovation",v:totRen},
+    {lb:"DND",v:totDnd,muted:true},{lb:"Total cleans",v:totCounted+totDnd,bold:true},
+    {lb:"Actual MPOR",v:aMPOR>0?aMPOR+" min":"—",bold:true},{lb:"Budget MPOR",v:bMPOR>0?bMPOR+" min":"—"},
+  ].map(c=>`<div class="kpi-card"><div class="kpi-label">${c.lb}</div><div class="kpi-value" style="${c.muted?"color:#9ca3af":""}${c.bold?";font-weight:700":""}">${c.v}</div></div>`).join("")}</div>`;
+
+  if(!hskRAs.length) return `${dayPicker}${cards}<p style="color:#9ca3af;font-style:italic;font-size:12px">No room attendants — check Setup.</p>`;
+
+  const empRows=hskRAs.map(emp=>{
+    const a=getActual(iso,emp.id);
+    const cnt=cntdRooms(a);
+    const mpor=cnt>0&&a.mins>0?Math.round(a.mins/cnt):0;
+    const pos=state.plan.find(d=>d.id==="hsk")?.positions.find(p=>p.id===emp.pos);
+    const bMpr=pos?.mpr||30;
+    const diff=mpor>0?mpor-bMpr:null;
+    const diffClass=diff===null?"":diff>5?"ou-over":diff>0?"ou-warn":"ou-pos";
+    const ni=(f,val)=>`<input type="number" min="0" value="${val||""}" onchange="setAct('${iso}','${emp.id}','${f}',this.value)" style="width:48px"/>`;
+    return`<tr>
+      <td style="font-weight:500;min-width:140px">${emp.name}</td>
+      <td>${ni("co",a.co)}</td><td>${ni("so",a.so)}</td><td>${ni("dc",a.dc)}</td>
+      <td>${ni("ren",a.ren)}</td><td>${ni("dnd",a.dnd)}</td>
+      <td style="font-weight:500">${(cntdRooms(a)+(a.dnd||0))||"—"}</td>
+      <td><input type="number" min="0" value="${a.mins||""}" onchange="setAct('${iso}','${emp.id}','mins',this.value)" style="width:55px"/></td>
+      <td style="font-weight:500">${mpor>0?mpor+" min":"—"}</td>
+      <td class="${diffClass}" style="font-weight:500">${diff===null?"—":(diff>0?"+":"")+diff+" min"}</td>
+    </tr>`;
+  }).join("");
+
+  const T={co:0,so:0,dc:0,ren:0,dnd:0,mins:0};
+  allA.forEach(a=>{T.co+=(a.co||0);T.so+=(a.so||0);T.dc+=(a.dc||0);T.ren+=(a.ren||0);T.dnd+=(a.dnd||0);T.mins+=(a.mins||0);});
+  const tc=T.co+T.so+T.dc+T.ren;
+  const tM=tc>0&&T.mins>0?Math.round(T.mins/tc):0;
+  const totRow=`<tr class="totals-row"><td>Total</td><td>${T.co}</td><td>${T.so}</td><td>${T.dc}</td><td>${T.ren}</td><td>${T.dnd}</td><td>${tc+T.dnd}</td><td>${T.mins}</td><td>${tM>0?tM+" min":"—"}</td><td>—</td></tr>`;
+
+  return `${dayPicker}${cards}
+  <div style="overflow-x:auto"><table class="actuals-table">
+    <thead><tr><th style="text-align:left">Housekeeper</th><th>Checkout</th><th>Stayover</th><th>Deep Clean</th><th>Renovation</th><th>DND</th><th>Total</th><th>Mins</th><th>MPOR</th><th>vs Budget</th></tr></thead>
+    <tbody>${empRows}${totRow}</tbody>
+  </table></div>`;
+}
+
+// ── Setup ─────────────────────────────────────────────────────────────────────
+function buildSetup(){
+  const tabs=[{id:"employees",lb:"Employees"},{id:"shifts",lb:"Shift list"},{id:"laborplan",lb:"Labor plan"}];
+  const tabBar=`<div style="display:flex;gap:6px;margin-bottom:12px">${tabs.map(t=>`<button class="tab-btn${state.setupTab===t.id?" active":""}" onclick="setSetupTab('${t.id}')">${t.lb}</button>`).join("")}</div>`;
+
+  let content="";
+  if(state.setupTab==="employees"){
+    const addBtn=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span style="font-size:12px;color:#6b7280">${state.emps.length} employees</span><button class="btn-primary" onclick="openEmpModal(null)">+ Add employee</button></div>`;
+    const deptBlocks=state.plan.map(dept=>{
+      const de=state.emps.filter(e=>e.dept===dept.id);
+      if(!de.length) return "";
+      return`<div style="margin-bottom:6px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+        <div style="padding:6px 12px;background:#f9fafb;font-weight:500;font-size:12px">${dept.name} <span style="font-weight:400;color:#6b7280">(${de.length})</span></div>
+        ${de.map(emp=>{
+          const pos=dept.positions.find(p=>p.id===emp.pos);
+          return`<div class="emp-row"><div style="min-width:0"><span style="font-weight:500">${emp.name}</span><span style="color:#6b7280;margin-left:8px;font-size:11px">${pos?.name||""}</span></div>
+          <div class="emp-actions"><button onclick="openEmpModal('${emp.id}')">Edit</button><button class="btn-danger" onclick="confirmDelEmp('${emp.id}')">Remove</button></div></div>`;
+        }).join("")}
+      </div>`;
+    }).join("");
+    content=addBtn+deptBlocks;
   }
-  if (pos.fn==="fdc") return fdcTier(fc.roomsSold||0);
-  const v = pos.basis==="prev"      ? (fc.prev||0)
-          : pos.basis==="roomsSold" ? (fc.roomsSold||0)
-          : pos.basis==="checkouts" ? (fc.checkouts||0)
-          : pos.basis==="stayovers" ? (fc.stayovers||0) : 0;
-  return (v*(pos.mpr||0))/60;
-}
 
-function ouClr(v){return v<-0.5?"#2563eb":v>4?"#dc2626":v>1?"#d97706":"#16a34a";}
+  if(state.setupTab==="shifts"){
+    const list=state.shifts.map((sh,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:${i<state.shifts.length-1?"1px solid #e5e7eb":"none"};font-size:12px">
+      <div><span style="font-weight:500">${sh.label}</span><span style="color:#6b7280;margin-left:8px">${sh.h}h</span></div>
+      <button class="btn-danger" onclick="removeShift('${sh.id}')">Remove</button>
+    </div>`).join("");
+    content=`<p style="font-size:11px;color:#6b7280;margin-bottom:10px">Remove unused shifts or add custom ones.</p>
+    <div style="border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;margin-bottom:14px">${list}</div>
+    <div style="font-size:12px;font-weight:500;margin-bottom:8px">Add custom shift</div>
+    <div style="display:flex;gap:6px;align-items:flex-end">
+      <div style="flex:2"><label style="font-size:11px;color:#6b7280;display:block;margin-bottom:3px">Label (e.g. 6a – 2p)</label><input id="cs-label" placeholder="6a – 2p" style="width:100%"/></div>
+      <div style="flex:1"><label style="font-size:11px;color:#6b7280;display:block;margin-bottom:3px">Hours</label><input id="cs-hours" type="number" min="1" max="12" step="0.5" placeholder="8" style="width:100%"/></div>
+      <button class="btn-primary" onclick="addCustomShift()">Add</button>
+    </div>`;
+  }
+
+  if(state.setupTab==="laborplan"){
+    const depts=state.plan.map(dept=>`<div style="margin-bottom:6px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+      <div style="padding:6px 12px;background:#f9fafb;font-weight:500;font-size:12px">${dept.name}</div>
+      ${dept.positions.map(pos=>{
+        const editKey=`${dept.id}_${pos.id}`;
+        const isOpen=state.expanded[editKey];
+        const badges=`${pos.sal?'<span class="badge badge-blue">Salaried</span>':''}<span class="badge badge-gray">${pos.type==="var"?"variable":pos.type==="fdc"?"tiered":"fixed"}</span>`;
+        const editPanel=isOpen?`<div class="lp-edit">
+          ${pos.type==="fixed"&&typeof pos.h==="number"?`<div class="lp-edit-row"><label>Hours per day</label><input type="number" min="0" step="0.25" value="${pos.h}" onchange="updatePosH('${dept.id}','${pos.id}',this.value)"/></div>`:""}
+          ${pos.type==="var"&&pos.mpr!=null?`<div class="lp-edit-row"><label>Minutes per room</label><input type="number" min="0" step="1" value="${pos.mpr}" onchange="updatePosMpr('${dept.id}','${pos.id}',this.value)"/></div>`:""}
+          ${pos.type==="fdc"||pos.hByDay?`<div style="font-size:11px;color:#6b7280">Formula-based — not editable here.</div>`:""}
+          <div style="font-size:10px;color:#9ca3af;margin-top:6px">Saves automatically.</div>
+        </div>`:"";
+        return`<div class="lp-row" onclick="toggleDept('${editKey}')">
+          <div style="display:flex;align-items:center;gap:5px"><span style="font-weight:500">${pos.name}</span>${badges}</div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="color:#6b7280;font-size:11px">${pos.label||(pos.hByDay?"M–F 8h":(pos.h||"")+"h/day")}</span><span>${isOpen?"▲":"▼"}</span></div>
+        </div>${editPanel}`;
+      }).join("")}
+    </div>`).join("");
+    content=`<p style="font-size:11px;color:#6b7280;margin-bottom:10px">Click any position to edit standard hours or minutes-per-room.</p>${depts}`;
+  }
+
+  return `${tabBar}${content}`;
+}
 
 // ── Modal ─────────────────────────────────────────────────────────────────────
-function Modal({onClose,title,width=320,children}){
-  return(
-    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",
-                 alignItems:"center",justifyContent:"center",zIndex:400}}>
-      <div style={{background:"#ffffff",borderRadius:12,border:"1px solid #e5e7eb",
-                   padding:"1.1rem",width,maxHeight:"88vh",overflowY:"auto",
-                   boxShadow:"0 12px 40px rgba(0,0,0,0.2)"}}>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
-          <span style={{fontWeight:600,fontSize:14,color:"#111827"}}>{title}</span>
-          <button onClick={onClose} style={{background:"#f3f4f6",border:"1px solid #e5e7eb",
-            borderRadius:6,padding:"4px 8px",cursor:"pointer",color:"#374151",fontSize:13}}>✕</button>
+function buildModal(){
+  if(!state.modal) return "";
+  const m=state.modal;
+
+  if(m.type==="shift"){
+    const sh=getShift(m.eid,m.pid,m.iso);
+    const pos=state.plan.flatMap(d=>d.positions).find(p=>p.id===m.pid);
+    const budget=pos?(stdH(pos,m.iso)).toFixed(1)+"h":"";
+    const shiftBtns=state.shifts.map(s=>{
+      const sel=sh&&sh.id===s.id;
+      const effLabel=state.lunch?`${Math.max(0,s.h-0.5)}h (–30m)`:`${s.h}h`;
+      return`<button class="shift-option${sel?" selected":""}" onclick="applyShift('${s.id}','${s.label}',${s.h})">
+        <span>${s.label}</span><span class="shift-hrs">${effLabel}</span>
+      </button>`;
+    }).join("");
+    return`<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h3>${m.empName} · ${dayName(m.iso)} ${fmtD(m.iso)}</h3>
+        ${pos&&pos.type!=="fixed"?`<p style="font-size:12px;color:#2563eb;font-weight:500;margin-bottom:10px">Budget: ${budget}</p>`:""}
+        <p style="font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Select shift</p>
+        <div class="shift-list">${shiftBtns}</div>
+        <p style="font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Custom hours</p>
+        <div class="custom-row">
+          <input type="number" id="custom-h" min="0.5" step="0.5" placeholder="e.g. 6.5" value=""/>
+          <button class="btn-primary" onclick="applyCustomShift()">Apply</button>
         </div>
-        {children}
+        <button class="remove-btn" onclick="removeShiftEntry()">Remove shift</button>
+        <button onclick="closeModal()" style="width:100%;margin-top:8px">Cancel</button>
       </div>
-    </div>
-  );
-}
-function Lbl({children}){return<label style={{fontSize:11,color:"#6b7280",display:"block",marginBottom:3}}>{children}</label>;}
-function FInp(props){return<input {...props} style={{width:"100%",marginBottom:10,boxSizing:"border-box",fontSize:13,
-  padding:"7px 10px",border:"1px solid #d1d5db",borderRadius:7,color:"#111827",...(props.style||{})}}/>;}
-function FSel({style,...props}){return<select {...props} style={{width:"100%",marginBottom:10,boxSizing:"border-box",
-  fontSize:13,padding:"7px 10px",border:"1px solid #d1d5db",borderRadius:7,color:"#111827",...(style||{})}}/>;}
-
-// ── App ───────────────────────────────────────────────────────────────────────
-
-const DES_EMPS_PROP = DEFAULT_EMPS;
-
-const PROPERTY_BOOTSTRAP = [
-  { id:"des", name:"Embassy Suites Dallas Near the Galleria", code:"DES", laborPlan:DEFAULT_PLAN, employees:DEFAULT_EMPS },
-];
-
-export default function App(){
-  const [ready,setReady]     = useState(false);
-  const [step,setStep]       = useState(1);
-  const [screen,setScreen]   = useState("planner");
-  const [stab,setStab]       = useState("employees");
-  const [sunISO,setSunISO]   = useState(getSunISO());   // current week's Sunday ISO
-  const [fc,setFcS]          = useState({});            // keyed by ISO date
-  const [sched,setSchedS]    = useState({});            // keyed by empId__posId__ISO
-  const [actuals,setActualsS]= useState({});            // keyed by ISO__empId
-  const [emps,setEmps]       = useState(DEFAULT_EMPS);
-  const [plan,setPlanS]      = useState(DEFAULT_PLAN);
-  const [shifts,setShiftsS]  = useState(DEFAULT_SHIFTS);
-  const [lunchDeduct,setLD]  = useState(true);
-  const [expanded,setExp]    = useState({});
-  const [shiftMod,setShiftMod]     = useState(null);
-  const [empMod,setEmpMod]         = useState(null);
-  const [empForm,setEmpForm]       = useState({name:"",deptId:"",posId:""});
-  const [customH,setCustomH]       = useState("");
-  const [cShiftForm,setCShiftForm] = useState({label:"",hours:""});
-  const [actualsISO,setActualsISO] = useState(getSunISO());
-  const [editingPos,setEditingPos] = useState(null);
-  const [confirmDel,setConfirmDel] = useState(null);
-
-  useEffect(()=>{
-    let cancelled=false;
-    const fb=setTimeout(()=>{if(!cancelled)setReady(true);},2500);
-    (async()=>{
-      const[a,b,c,d,e,f]=await Promise.all([
-        sget("des_v6_fc"),sget("des_v6_sched"),sget("des_v6_emps"),
-        sget("des_v6_plan"),sget("des_v6_actuals"),sget("des_v6_shifts")
-      ]);
-      if(cancelled)return;
-      if(a)setFcS(a); if(b)setSchedS(b); if(c)setEmps(c);
-      if(d)setPlanS(d); if(e)setActualsS(e); if(f)setShiftsS(f);
-      clearTimeout(fb); setReady(true);
-    })();
-    return()=>{cancelled=true;clearTimeout(fb);};
-  },[]);
-
-  // Current week's 7 ISO dates
-  const wkISOs   = weekDatesFor(sunISO);                      // ["2026-05-10",...]
-  const wkDayNames = wkISOs.map(iso => DAYS[new Date(iso+"T12:00:00").getDay()]);
-
-  // Forecast keyed by ISO date
-  const getFc  = (iso) => {
-    const r = fc[iso]||{};
-    return {...r, prev:(r.checkouts||0)+(r.stayovers||0)};
-  };
-  function setFc(iso,field,val){
-    const u={...fc,[iso]:{...(fc[iso]||{}),[field]:parseFloat(val)||0}};
-    setFcS(u); sset("des_v6_fc",u);
+    </div>`;
   }
 
-  // Schedule keyed by empId__posId__ISO
-  const sk  = (eid,pid,iso)=>`${eid}__${pid}__${iso}`;
-  const getS= (eid,pid,iso)=>sched[sk(eid,pid,iso)]||null;
-  function setS(eid,pid,iso,val){
-    const u={...sched,[sk(eid,pid,iso)]:val};
-    setSchedS(u); sset("des_v6_sched",u);
-  }
-
-  function effH(sh){ return sh ? (lunchDeduct?Math.max(0,sh.hours-0.5):sh.hours) : 0; }
-
-  // Totals — using ISO dates + dayName for fixed day-of-week standards
-  const dStd  = (dept,iso)=>{
-    const dn = DAYS[new Date(iso+"T12:00:00").getDay()];
-    return dept.positions.reduce((s,p)=>s+calcStd(p,dn,getFc(iso)),0);
-  };
-  const dSched= (dept,iso)=>emps.filter(e=>e.deptId===dept.id).reduce((s,e)=>{
-    const p=dept.positions.find(p=>p.id===e.posId); return s+(p?effH(getS(e.id,p.id,iso)):0);},0);
-  const tStd  = (iso)=>plan.departments.reduce((s,d)=>s+dStd(d,iso),0);
-  const tSched= (iso)=>plan.departments.reduce((s,d)=>s+dSched(d,iso),0);
-  const ou    = (iso)=>tSched(iso)-tStd(iso);
-
-  function hskMPOR(iso){
-    const hsk=plan.departments.find(d=>d.id==="housekeeping");
-    const rooms=getFc(iso).roomsSold||0;
-    if(!hsk||!rooms)return 0;
-    return Math.round((dSched(hsk,iso)*60)/rooms);
-  }
-
-  // Actuals keyed by ISO__empId
-  const getA=(iso,eid)=>actuals[`${iso}__${eid}`]||{checkout:0,stayover:0,deepClean:0,renovation:0,dnd:0,mins:0};
-  function setA(iso,eid,field,val){
-    const key=`${iso}__${eid}`;
-    const u={...actuals,[key]:{...getA(iso,eid),[field]:parseInt(val)||0}};
-    setActualsS(u); sset("des_v6_actuals",u);
-  }
-  const cntd  = (a)=>(a.checkout||0)+(a.stayover||0)+(a.deepClean||0)+(a.renovation||0);
-  const totRm = (a)=>cntd(a)+(a.dnd||0);
-
-  // Employees
-  async function saveEmps(u){setEmps(u);await sset("des_v6_emps",u);}
-  async function doSaveEmp(){
-    if(!empForm.name.trim()||!empForm.deptId||!empForm.posId)return;
-    const u=empMod.mode==="add"
-      ?[...emps,{id:`e_${Date.now()}`,name:empForm.name.trim().toUpperCase(),deptId:empForm.deptId,posId:empForm.posId}]
-      :emps.map(e=>e.id===empMod.emp.id?{...e,name:empForm.name.trim().toUpperCase(),deptId:empForm.deptId,posId:empForm.posId}:e);
-    await saveEmps(u); setEmpMod(null);
-  }
-
-  // Shifts
-  async function saveShifts(u){setShiftsS(u);await sset("des_v6_shifts",u);}
-
-  // Labor plan
-  function updatePos(did,pid,field,val){
-    const u={...plan,departments:plan.departments.map(d=>d.id!==did?d:{...d,
-      positions:d.positions.map(p=>p.id!==pid?p:
-        {...p,[field]:field==="dailyHours"||field==="mpr"?parseFloat(val)||0:val})})};
-    setPlanS(u); sset("des_v6_plan",u);
-  }
-
-  // ── Export to Excel ──────────────────────────────────────────────────────
-  function exportExcel(){
-    const wb = XLSX.utils.book_new();
-    const yr = new Date(wkISOs[0]+"T12:00:00").getFullYear();
-    const dayHeaders = wkDayNames.map((d,i)=>`${d} ${fmtD(wkISOs[i])}`);
-
-    // Sheet 1: Schedule — includes occupancy block at top
-    const schedRows=[
-      ["Embassy Suites Dallas Galleria – Weekly Schedule", `Week of ${fmtD(wkISOs[0])} – ${fmtD(wkISOs[6])}, ${yr}`],
-      [],
-      // Occupancy header — 2 empty cols so day data starts at col D, matching Dept/Employee/Position below
-      ["","","",...dayHeaders,""],
-      ["Rooms Occupied","","", ...wkISOs.map(iso=>getFc(iso).roomsSold||0), ""],
-      ["Checkouts",     "","", ...wkISOs.map(iso=>getFc(iso).checkouts||0), ""],
-      ["Stayovers",     "","", ...wkISOs.map(iso=>getFc(iso).stayovers||0), ""],
-      ["Occupancy %",   "","", ...wkISOs.map(iso=>getFc(iso).occupancy ? (getFc(iso).occupancy+"%") : ""), ""],
-      [],
-      // Schedule
-      ["Department","Employee","Position",...dayHeaders,"Total Hrs"],
-    ];
-    plan.departments.forEach(dept=>{
-      emps.filter(e=>e.deptId===dept.id).forEach(emp=>{
-        const pos=dept.positions.find(p=>p.id===emp.posId);
-        const dayShifts=wkISOs.map(iso=>getS(emp.id,pos?.id,iso)?.label||"Off");
-        const wkH=wkISOs.reduce((s,iso)=>s+effH(getS(emp.id,pos?.id,iso)),0);
-        schedRows.push([dept.name,emp.name,pos?.name||"",...dayShifts,wkH.toFixed(1)]);
-      });
-    });
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(schedRows), "Schedule");
-
-    // Sheet 2: Budget vs Scheduled — occupancy rows at top
-    const revRows=[
-      ["Embassy Suites Dallas Galleria – Budget vs Scheduled", `Week of ${fmtD(wkISOs[0])} – ${fmtD(wkISOs[6])}, ${yr}`],
-      [],
-      // 1 empty col so day data starts at col B, matching "Department" header below
-      ["", ...dayHeaders],
-      ["Rooms Occupied", ...wkISOs.map(iso=>getFc(iso).roomsSold||0)],
-      ["Checkouts",      ...wkISOs.map(iso=>getFc(iso).checkouts||0)],
-      ["Stayovers",      ...wkISOs.map(iso=>getFc(iso).stayovers||0)],
-      ["Occupancy %",    ...wkISOs.map(iso=>getFc(iso).occupancy ? (getFc(iso).occupancy+"%") : "")],
-      [],
-      ["Department", ...dayHeaders.map(h=>h+" Budget"), ...dayHeaders.map(h=>h+" Sched"), "Week O/U"],
-    ];
-    plan.departments.forEach(dept=>{
-      const row=[dept.name,...wkISOs.map(iso=>+dStd(dept,iso).toFixed(1)),
-                           ...wkISOs.map(iso=>+dSched(dept,iso).toFixed(1)),
-                           +wkISOs.reduce((s,iso)=>s+(dSched(dept,iso)-dStd(dept,iso)),0).toFixed(1)];
-      revRows.push(row);
-    });
-    revRows.push(["TOTAL",...wkISOs.map(iso=>+tStd(iso).toFixed(1)),
-                           ...wkISOs.map(iso=>+tSched(iso).toFixed(1)),
-                           +wkISOs.reduce((s,iso)=>s+ou(iso),0).toFixed(1)]);
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(revRows), "Budget vs Scheduled");
-
-    // Sheet 3: Forecast
-    const fcRows=[
-      ["Forecast inputs",...dayHeaders],
-      ["Rooms Occupied", ...wkISOs.map(iso=>getFc(iso).roomsSold||0)],
-      ["Checkouts",      ...wkISOs.map(iso=>getFc(iso).checkouts||0)],
-      ["Stayovers",      ...wkISOs.map(iso=>getFc(iso).stayovers||0)],
-      ["Prev day rooms", ...wkISOs.map(iso=>getFc(iso).prev||0)],
-      ["Occupancy %",    ...wkISOs.map(iso=>getFc(iso).occupancy||0)],
-      [],
-      ["Standard hrs by dept",...dayHeaders],
-      ...plan.departments.map(dept=>[dept.name,...wkISOs.map(iso=>+dStd(dept,iso).toFixed(1))]),
-      ["TOTAL",...wkISOs.map(iso=>+tStd(iso).toFixed(1))],
-    ];
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(fcRows), "Forecast");
-
-    XLSX.writeFile(wb, `DES_Schedule_${wkISOs[0]}.xlsx`);
-  }
-
-  // ── Print ────────────────────────────────────────────────────────────────
-  function printSchedule(){
-    const dayHeaders = wkDayNames.map((d,i)=>`<th>${d}<br/><span style="font-weight:400">${fmtD(wkISOs[i])}</span></th>`).join("");
-    const occRows=[
-      ["Rooms Occupied", ...wkISOs.map(iso=>getFc(iso).roomsSold||0)],
-      ["Checkouts",      ...wkISOs.map(iso=>getFc(iso).checkouts||0)],
-      ["Stayovers",      ...wkISOs.map(iso=>getFc(iso).stayovers||0)],
-      ["Occupancy %",    ...wkISOs.map(iso=>getFc(iso).occupancy ? getFc(iso).occupancy+"%" : "—")],
-    ].map(row=>`<tr><td style="font-weight:600;background:#f0f9ff;color:#1e40af">${row[0]}</td>`+
-      row.slice(1).map(v=>`<td style="text-align:center;background:#f0f9ff;font-weight:500">${v||"—"}</td>`).join("")+`</tr>`).join("");
-
-    const schedRows=[];
-    plan.departments.forEach(dept=>{
-      emps.filter(e=>e.deptId===dept.id).forEach(emp=>{
-        const pos=dept.positions.find(p=>p.id===emp.posId);
-        schedRows.push(`<tr><td style="color:#6b7280;font-size:10px">${dept.name}</td><td><b>${emp.name}</b></td><td style="color:#6b7280">${pos?.name||""}</td>`+
-          wkISOs.map(iso=>{const sh=getS(emp.id,pos?.id,iso);return`<td style="text-align:center;${sh?"color:#1d4ed8;font-weight:500":""}">${sh?sh.label:"—"}</td>`;}).join("")+`</tr>`);
-      });
-    });
-
-    const html=`<html><head><title>DES Schedule ${wkISOs[0]}</title>
-    <style>
-      body{font-family:Arial,sans-serif;font-size:11px;margin:16px}
-      h2{margin:0 0 2px;font-size:14px}
-      .sub{margin:0 0 10px;color:#6b7280;font-size:11px}
-      table{border-collapse:collapse;width:100%;margin-bottom:6px}
-      th,td{border:1px solid #e5e7eb;padding:4px 6px;text-align:left}
-      th{background:#f3f4f6;font-weight:600;font-size:10px}
-      tr:nth-child(even) td{background:#fafafa}
-      .occ-hdr{background:#dbeafe;color:#1e40af;font-weight:700}
-      @media print{.noprint{display:none}@page{size:landscape;margin:10mm}}
-    </style></head>
-    <body>
-    <h2>Embassy Suites Dallas Galleria — Weekly Schedule</h2>
-    <p class="sub">Week of ${fmtFull(wkISOs[0])} – ${fmtFull(wkISOs[6])}</p>
-    <table>
-      <thead>
-        <tr><th colspan="3" class="occ-hdr">Occupancy Forecast</th>${dayHeaders}</tr>
-      </thead>
-      <tbody>${occRows}</tbody>
-    </table>
-    <table>
-      <thead>
-        <tr><th>Department</th><th>Employee</th><th>Position</th>${dayHeaders}</tr>
-      </thead>
-      <tbody>${schedRows.join("")}</tbody>
-    </table>
-    <button class="noprint" onclick="window.print()" style="margin-top:10px;padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:13px">
-      Print / Save as PDF
-    </button>
-    </body></html>`;
-    const w=window.open("","_blank");
-    w.document.write(html); w.document.close();
-  }
-
-  if(!ready) return(
-    <div style={{padding:"2rem",textAlign:"center",color:"#6b7280"}}>
-      <div style={{fontSize:14,marginBottom:6,color:"#111827"}}>Starting up…</div>
-      <div style={{fontSize:11}}>Embassy Suites Dallas Galleria</div>
-    </div>
-  );
-
-  const bd  = "0.5px solid var(--color-border-tertiary)";
-  const tbl = {width:"100%",borderCollapse:"collapse",fontSize:12,tableLayout:"fixed"};
-  const CG  = ()=><colgroup><col style={{width:162}}/>{wkISOs.map((_,i)=><col key={i} style={{width:82}}/>)}</colgroup>;
-  const TH  = ({iso,i})=>{
-    const dn=wkDayNames[i];
-    return(
-      <th style={{textAlign:"center",padding:"5px 2px",fontWeight:500,fontSize:11}}>
-        {dn}<br/><span style={{fontWeight:400,color:"var(--color-text-secondary)",fontSize:10}}>{fmtD(iso)}</span>
-      </th>
-    );
-  };
-
-  const hskRAs=emps.filter(e=>e.deptId==="housekeeping"&&["raco","raso"].includes(e.posId));
-
-  return(
-    <div style={{fontFamily:"var(--font-sans)",fontSize:13}}>
-      <h2 className="sr-only">DES Labor Planner</h2>
-
-      {/* ── Top bar ── */}
-      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",
-                   padding:"8px 12px",borderBottom:bd,gap:6,flexWrap:"wrap"}}>
-        <div>
-          <span style={{fontSize:10,fontWeight:500,letterSpacing:"0.1em",color:"var(--color-text-secondary)",
-                        textTransform:"uppercase",marginRight:8}}>RGB</span>
-          <span style={{fontWeight:500}}>Embassy Suites Dallas Near the Galleria</span>
-          <span style={{fontSize:11,color:"var(--color-text-secondary)",marginLeft:6}}>DES</span>
-        </div>
-        <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
-          {[1,2,3,4].map(s=>(
-            <button key={s} onClick={()=>{setStep(s);setScreen("planner");}}
-              style={{fontSize:11,padding:"4px 9px",
-                fontWeight:step===s&&screen==="planner"?500:400,
-                background:step===s&&screen==="planner"?"var(--color-background-secondary)":"transparent",
-                border:step===s&&screen==="planner"?"0.5px solid var(--color-border-primary)":"0.5px solid transparent"}}>
-              {s===1?"① Forecast":s===2?"② Schedule":s===3?"③ Review":"④ HSK Actuals"}
-            </button>
-          ))}
-          <button onClick={()=>setScreen(s=>s==="setup"?"planner":"setup")}
-            style={{fontSize:11,padding:"4px 9px",
-              background:screen==="setup"?"var(--color-background-secondary)":"transparent",border:bd}}>
-            <i className="ti ti-settings" aria-hidden="true" style={{fontSize:12,marginRight:3}}/>Setup
-          </button>
+  if(m.type==="emp"){
+    const emp=m.empId?state.emps.find(e=>e.id===m.empId):null;
+    const name=emp?.name||"";
+    const dept=emp?.dept||"";
+    const pos=emp?.pos||"";
+    const posOptions=dept?state.plan.find(d=>d.id===dept)?.positions.map(p=>`<option value="${p.id}"${p.id===pos?" selected":""}>${p.name}</option>`).join(""):"";
+    return`<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h3>${emp?"Edit employee":"Add employee"}</h3>
+        <label>Full name</label>
+        <input id="emp-name" value="${name}" placeholder="LAST, FIRST"/>
+        <label>Department</label>
+        <select id="emp-dept" onchange="refreshPosOptions()">
+          <option value="">Select…</option>
+          ${state.plan.map(d=>`<option value="${d.id}"${d.id===dept?" selected":""}>${d.name}</option>`).join("")}
+        </select>
+        <label>Position</label>
+        <select id="emp-pos">
+          <option value="">Select…</option>
+          ${posOptions}
+        </select>
+        <div class="btn-row">
+          <button onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" onclick="saveEmp('${m.empId||""}')">${emp?"Save changes":"Add employee"}</button>
         </div>
       </div>
+    </div>`;
+  }
 
-      {/* ── Week nav ── */}
-      {screen==="planner"&&(
-        <div style={{display:"flex",alignItems:"center",gap:10,padding:"6px 12px",borderBottom:bd}}>
-          <button onClick={()=>setSunISO(s=>addD(s,-7))}
-            style={{padding:"5px 12px",background:"#2563eb",color:"#fff",border:"none",
-                    borderRadius:7,cursor:"pointer",fontSize:15,fontWeight:700}}>‹</button>
-          <span style={{fontSize:13,fontWeight:500}}>
-            Week of {fmtD(wkISOs[0])} – {fmtD(wkISOs[6])}, {new Date(wkISOs[0]+"T12:00:00").getFullYear()}
-          </span>
-          <button onClick={()=>setSunISO(s=>addD(s,7))}
-            style={{padding:"5px 12px",background:"#2563eb",color:"#fff",border:"none",
-                    borderRadius:7,cursor:"pointer",fontSize:15,fontWeight:700}}>›</button>
+  if(m.type==="confirm"){
+    return`<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <h3>Remove employee</h3>
+        <p class="confirm-text">Remove <strong>${m.empName}</strong>? This cannot be undone.</p>
+        <div class="btn-row">
+          <button onclick="closeModal()">Cancel</button>
+          <button style="background:#dc2626;color:#fff;border-color:#dc2626;font-weight:500;flex:1;padding:8px" onclick="doDeleteEmp('${m.empId}')">Yes, remove</button>
         </div>
-      )}
-
-      {/* ════ STEP 1 – FORECAST ════ */}
-      {screen==="planner"&&step===1&&(
-        <div style={{padding:"12px",overflowX:"auto"}}>
-          <div style={{fontSize:11,color:"var(--color-text-secondary)",marginBottom:10,
-                       background:"var(--color-background-secondary)",padding:"8px 10px",borderRadius:"var(--border-radius-md)"}}>
-            Each week's forecast is stored independently. Use the arrows to switch weeks.
-            Rooms sold (prev day) auto-calculates from Checkouts + Stayovers.
-          </div>
-          <table style={tbl}><CG/>
-            <thead><tr style={{borderBottom:bd}}>
-              <th style={{textAlign:"left",padding:"5px 8px",fontWeight:500,color:"var(--color-text-secondary)"}}>Forecast inputs</th>
-              {wkISOs.map((iso,i)=><TH key={iso} iso={iso} i={i}/>)}
-            </tr></thead>
-            <tbody>
-              {[
-                {k:"roomsSold",lb:"Rooms sold"},
-                {k:"checkouts",lb:"Checkouts"},
-                {k:"stayovers",lb:"Stayovers"},
-                {k:"occupancy",lb:"Occupancy %"},
-              ].map(row=>(
-                <tr key={row.k} style={{borderBottom:bd}}>
-                  <td style={{padding:"4px 8px",color:"var(--color-text-secondary)"}}>{row.lb}</td>
-                  {wkISOs.map(iso=>(
-                    <td key={iso} style={{padding:"3px"}}>
-                      <input type="number" min="0"
-                        value={(fc[iso]||{})[row.k]||""}
-                        onChange={e=>setFc(iso,row.k,e.target.value)}
-                        style={{width:"100%",textAlign:"center",padding:"4px 2px",boxSizing:"border-box"}}/>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-              <tr style={{borderBottom:bd,background:"var(--color-background-secondary)"}}>
-                <td style={{padding:"4px 8px",color:"var(--color-text-secondary)",fontSize:11}}>↳ Prev day rooms (auto)</td>
-                {wkISOs.map(iso=><td key={iso} style={{textAlign:"center",padding:"4px",fontSize:11,
-                  color:"var(--color-text-secondary)"}}>{getFc(iso).prev||0}</td>)}
-              </tr>
-              <tr style={{background:"var(--color-background-secondary)",borderTop:bd}}>
-                <td style={{padding:"5px 8px",fontWeight:500}}>Total standard hrs</td>
-                {wkISOs.map(iso=><td key={iso} style={{textAlign:"center",padding:"5px",fontWeight:500}}>{tStd(iso).toFixed(1)}</td>)}
-              </tr>
-            </tbody>
-          </table>
-
-          <div style={{marginTop:14}}>
-            <div style={{fontSize:12,fontWeight:500,marginBottom:6,color:"var(--color-text-secondary)"}}>Standard hours by department</div>
-            <table style={tbl}><CG/>
-              <thead><tr style={{borderBottom:bd}}>
-                <th style={{textAlign:"left",padding:"4px 8px",fontWeight:400,color:"var(--color-text-secondary)",fontSize:11}}>Dept</th>
-                {wkISOs.map((_,i)=><th key={i} style={{textAlign:"center",padding:"4px",fontWeight:400,color:"var(--color-text-secondary)",fontSize:11}}>{wkDayNames[i]}</th>)}
-              </tr></thead>
-              <tbody>{plan.departments.map(dept=>(
-                <tr key={dept.id} style={{borderBottom:bd}}>
-                  <td style={{padding:"4px 8px"}}>{dept.name}</td>
-                  {wkISOs.map(iso=><td key={iso} style={{textAlign:"center",padding:"4px"}}>{dStd(dept,iso).toFixed(1)}</td>)}
-                </tr>
-              ))}</tbody>
-            </table>
-          </div>
-          <div style={{marginTop:10,display:"flex",justifyContent:"flex-end"}}>
-            <button onClick={()=>setStep(2)} style={{fontWeight:500}}>Continue to Schedule →</button>
-          </div>
-        </div>
-      )}
-
-      {/* ════ STEP 2 – SCHEDULE ════ */}
-      {screen==="planner"&&step===2&&(
-        <div style={{padding:"12px"}}>
-          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10,fontSize:12,flexWrap:"wrap"}}>
-            <label style={{display:"flex",alignItems:"center",gap:6,cursor:"pointer"}}>
-              <input type="checkbox" checked={lunchDeduct} onChange={e=>setLD(e.target.checked)}/>
-              Deduct 30-min lunch
-            </label>
-            <span style={{color:"var(--color-text-secondary)",fontSize:11}}>(8h shift = {lunchDeduct?"7.5":"8.0"}h counted)</span>
-          </div>
-
-          {/* Summary bar */}
-          <div style={{overflowX:"auto",marginBottom:8}}>
-            <table style={tbl}><CG/><tbody>
-              {[
-                {lb:"Scheduled hrs",fn:iso=>tSched(iso).toFixed(1),bold:true,clr:false},
-                {lb:"Standard hrs", fn:iso=>tStd(iso).toFixed(1),  bold:false,clr:false},
-                {lb:"Over / Under", fn:iso=>{const v=ou(iso);return(v>0?"+":"")+v.toFixed(1);},bold:true,clr:true},
-              ].map(row=>(
-                <tr key={row.lb} style={{borderBottom:bd,
-                  background:row.lb==="Over / Under"?"var(--color-background-secondary)":"transparent"}}>
-                  <td style={{padding:"5px 8px",fontWeight:row.bold?500:400}}>{row.lb}</td>
-                  {wkISOs.map(iso=>(
-                    <td key={iso} style={{textAlign:"center",padding:"5px",fontWeight:row.bold?500:400,
-                      color:row.clr?ouClr(ou(iso)):"inherit"}}>{row.fn(iso)}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody></table>
-          </div>
-
-          {/* Department rows */}
-          {plan.departments.map(dept=>{
-            const de=emps.filter(e=>e.deptId===dept.id);
-            const op=expanded[dept.id]!==false;
-            return(
-              <div key={dept.id} style={{marginBottom:5,border:bd,borderRadius:"var(--border-radius-md)",overflow:"hidden"}}>
-                <div onClick={()=>setExp(x=>({...x,[dept.id]:!op}))}
-                  style={{display:"flex",alignItems:"center",justifyContent:"space-between",
-                          padding:"7px 10px",cursor:"pointer",background:"var(--color-background-secondary)",userSelect:"none"}}>
-                  <span style={{fontWeight:500}}>{dept.name}
-                    <span style={{fontWeight:400,color:"var(--color-text-secondary)",fontSize:11,marginLeft:5}}>({de.length})</span>
-                  </span>
-                  <i className={`ti ti-chevron-${op?"up":"down"}`} style={{fontSize:13}} aria-hidden="true"/>
-                </div>
-                {op&&(
-                  <div style={{overflowX:"auto"}}>
-                    <table style={tbl}><CG/>
-                      <thead><tr style={{background:"var(--color-background-secondary)",borderBottom:bd}}>
-                        <th style={{textAlign:"left",padding:"4px 8px",fontWeight:400,color:"var(--color-text-secondary)",fontSize:11}}>Employee</th>
-                        {wkISOs.map((iso,i)=>(
-                          <th key={iso} style={{textAlign:"center",padding:"4px 2px",fontWeight:400,color:"var(--color-text-secondary)",fontSize:10}}>
-                            {wkDayNames[i]} {fmtD(iso)}
-                          </th>
-                        ))}
-                      </tr></thead>
-                      <tbody>
-                        <tr style={{borderBottom:bd,background:"var(--color-background-secondary)"}}>
-                          <td style={{padding:"4px 8px",color:"var(--color-text-secondary)",fontSize:11}}>Budget hrs</td>
-                          {wkISOs.map(iso=><td key={iso} style={{textAlign:"center",color:"var(--color-text-secondary)",fontSize:11}}>{dStd(dept,iso).toFixed(1)}</td>)}
-                        </tr>
-                        {!de.length&&<tr><td colSpan={8} style={{padding:"10px 8px",color:"var(--color-text-secondary)",fontStyle:"italic",fontSize:11}}>No employees — add in Setup</td></tr>}
-                        {de.map(emp=>{
-                          const pos=dept.positions.find(p=>p.id===emp.posId);
-                          if(!pos)return null;
-                          const wkH=wkISOs.reduce((s,iso)=>s+effH(getS(emp.id,pos.id,iso)),0);
-                          return(
-                            <tr key={emp.id} style={{borderBottom:bd}}>
-                              <td style={{padding:"4px 8px"}}>
-                                <div style={{fontWeight:500,fontSize:12}}>{emp.name}</div>
-                                <div style={{fontSize:10,color:"var(--color-text-secondary)"}}>{pos.name} · {wkH.toFixed(1)}h/wk</div>
-                              </td>
-                              {wkISOs.map(iso=>{
-                                const sh=getS(emp.id,pos.id,iso);
-                                return(
-                                  <td key={iso} style={{padding:"2px",textAlign:"center"}}>
-                                    <button onClick={()=>setShiftMod({emp,pos,iso})}
-                                      style={{fontSize:10,padding:"3px 2px",width:"100%",cursor:"pointer",
-                                             whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",
-                                             background:sh?"#dbeafe":"var(--color-background-secondary)",
-                                             color:sh?"#1d4ed8":"var(--color-text-secondary)",
-                                             border:sh?"0.5px solid #93c5fd":bd,
-                                             borderRadius:"var(--border-radius-md)"}}>
-                                      {sh?sh.label:"+ shift"}
-                                    </button>
-                                  </td>
-                                );
-                              })}
-                            </tr>
-                          );
-                        })}
-                        <tr style={{background:"var(--color-background-secondary)"}}>
-                          <td style={{padding:"4px 8px",fontWeight:500,fontSize:11}}>Over / Under</td>
-                          {wkISOs.map(iso=>{const v=dSched(dept,iso)-dStd(dept,iso);return(
-                            <td key={iso} style={{textAlign:"center",padding:"4px",fontWeight:500,fontSize:11,
-                              color:dSched(dept,iso)>0?ouClr(v):"var(--color-text-secondary)"}}>
-                              {dSched(dept,iso)>0?(v>0?"+":"")+v.toFixed(1):"—"}
-                            </td>
-                          );})}
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-          <div style={{marginTop:8,display:"flex",justifyContent:"flex-end"}}>
-            <button onClick={()=>setStep(3)} style={{fontWeight:500}}>Review & Publish →</button>
-          </div>
-        </div>
-      )}
-
-      {/* ════ STEP 3 – REVIEW ════ */}
-      {screen==="planner"&&step===3&&(
-        <div style={{padding:"12px"}}>
-          {/* KPI cards */}
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(120px,1fr))",gap:8,marginBottom:14}}>
-            {[
-              {lb:"Budget hrs",      v:wkISOs.reduce((s,iso)=>s+tStd(iso),0).toFixed(1)},
-              {lb:"Scheduled hrs",   v:wkISOs.reduce((s,iso)=>s+tSched(iso),0).toFixed(1)},
-              {lb:"Week over/under", v:(()=>{const x=wkISOs.reduce((s,iso)=>s+ou(iso),0);return(x>0?"+":"")+x.toFixed(1);})()},
-              {lb:"Avg HSK MPOR",    v:(()=>{const a=wkISOs.map(iso=>hskMPOR(iso)).filter(x=>x>0);return a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length)+" min":"—";})()},
-            ].map(c=>(
-              <div key={c.lb} style={{background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"12px"}}>
-                <div style={{fontSize:10,color:"var(--color-text-secondary)",marginBottom:4}}>{c.lb}</div>
-                <div style={{fontSize:20,fontWeight:500}}>{c.v}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Dept summary table */}
-          <div style={{overflowX:"auto",marginBottom:14}}>
-            <table style={tbl}><CG/>
-              <thead><tr style={{borderBottom:bd}}>
-                <th style={{textAlign:"left",padding:"5px 8px",fontWeight:500,color:"var(--color-text-secondary)"}}>Department</th>
-                {wkISOs.map((iso,i)=><TH key={iso} iso={iso} i={i}/>)}
-              </tr></thead>
-              <tbody>
-                {plan.departments.map(dept=>(
-                  <tr key={dept.id} style={{borderBottom:bd}}>
-                    <td style={{padding:"5px 8px",fontWeight:500}}>{dept.name}</td>
-                    {wkISOs.map(iso=>{const std=dStd(dept,iso),sch=dSched(dept,iso),v=sch-std;return(
-                      <td key={iso} style={{textAlign:"center",padding:"5px 3px"}}>
-                        <div style={{fontWeight:500}}>{sch.toFixed(1)}</div>
-                        <div style={{fontSize:10,color:"var(--color-text-secondary)"}}>/{std.toFixed(1)}</div>
-                        {sch>0&&<div style={{fontSize:10,fontWeight:500,color:ouClr(v)}}>{v>0?"+":""}{v.toFixed(1)}</div>}
-                      </td>
-                    );})}
-                  </tr>
-                ))}
-                <tr style={{borderTop:bd,background:"var(--color-background-secondary)"}}>
-                  <td style={{padding:"5px 8px",fontWeight:500}}>HSK MPOR</td>
-                  {wkISOs.map(iso=><td key={iso} style={{textAlign:"center",padding:"5px",fontWeight:500}}>{hskMPOR(iso)>0?hskMPOR(iso)+" min":"—"}</td>)}
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {/* Export buttons */}
-          <div style={{display:"flex",gap:8,justifyContent:"flex-end",flexWrap:"wrap"}}>
-            <button onClick={()=>setStep(2)}>← Back</button>
-            <button onClick={printSchedule}
-              style={{padding:"7px 14px",fontSize:12,border:"1px solid #d1d5db",borderRadius:7,
-                      background:"#fff",cursor:"pointer",display:"flex",alignItems:"center",gap:5}}>
-              <i className="ti ti-printer" aria-hidden="true"/> Print / PDF
-            </button>
-            <button onClick={exportExcel}
-              style={{padding:"7px 14px",fontSize:12,border:"1px solid #16a34a",borderRadius:7,
-                      background:"#f0fdf4",color:"#15803d",cursor:"pointer",fontWeight:500,
-                      display:"flex",alignItems:"center",gap:5}}>
-              <i className="ti ti-file-spreadsheet" aria-hidden="true"/> Export Excel
-            </button>
-            <button style={{fontWeight:500,background:"var(--color-background-success)",
-              color:"var(--color-text-success)",border:"0.5px solid var(--color-border-success)"}}>
-              <i className="ti ti-check" aria-hidden="true"/> Publish
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ════ STEP 4 – HSK ACTUALS ════ */}
-      {screen==="planner"&&step===4&&(
-        <div style={{padding:"12px"}}>
-          <div style={{fontSize:13,fontWeight:500,marginBottom:4}}>Daily Housekeeping Actuals</div>
-          <div style={{fontSize:11,color:"var(--color-text-secondary)",marginBottom:10}}>
-            Enter cleans by type per housekeeper. DNDs tracked but excluded from MPOR.
-          </div>
-
-          {/* Day picker — shows all 7 days of current week */}
-          <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:14}}>
-            {wkISOs.map((iso,i)=>(
-              <button key={iso} onClick={()=>setActualsISO(iso)}
-                style={{fontSize:11,padding:"4px 9px",fontWeight:actualsISO===iso?500:400,
-                  background:actualsISO===iso?"#2563eb":"var(--color-background-secondary)",
-                  color:actualsISO===iso?"#fff":"var(--color-text-primary)",
-                  border:actualsISO===iso?"0.5px solid #2563eb":bd,
-                  borderRadius:"var(--border-radius-md)"}}>
-                {wkDayNames[i]} {fmtD(iso)}
-              </button>
-            ))}
-          </div>
-
-          {/* Summary cards */}
-          {(()=>{
-            const allA=hskRAs.map(e=>getA(actualsISO,e.id));
-            const totCo=allA.reduce((s,a)=>s+(a.checkout||0),0);
-            const totSo=allA.reduce((s,a)=>s+(a.stayover||0),0);
-            const totDc=allA.reduce((s,a)=>s+(a.deepClean||0),0);
-            const totRen=allA.reduce((s,a)=>s+(a.renovation||0),0);
-            const totDnd=allA.reduce((s,a)=>s+(a.dnd||0),0);
-            const totCounted=totCo+totSo+totDc+totRen;
-            const totMins=allA.reduce((s,a)=>s+(a.mins||0),0);
-            const aMPOR=totCounted>0?Math.round(totMins/totCounted):0;
-            const bMPOR=hskMPOR(actualsISO);
-            return(
-              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(90px,1fr))",gap:6,marginBottom:14}}>
-                {[
-                  {lb:"Checkout",   v:totCo},
-                  {lb:"Stayover",   v:totSo},
-                  {lb:"Deep clean", v:totDc},
-                  {lb:"Renovation", v:totRen},
-                  {lb:"DND",        v:totDnd,muted:true},
-                  {lb:"Total cleans",v:totCo+totSo+totDc+totRen+totDnd,bold:true},
-                  {lb:"Actual MPOR",v:aMPOR>0?aMPOR+" min":"—",bold:true},
-                  {lb:"Budget MPOR",v:bMPOR>0?bMPOR+" min":"—"},
-                ].map(c=>(
-                  <div key={c.lb} style={{background:"var(--color-background-secondary)",borderRadius:"var(--border-radius-md)",padding:"9px 8px"}}>
-                    <div style={{fontSize:10,color:"var(--color-text-secondary)",marginBottom:3}}>{c.lb}</div>
-                    <div style={{fontSize:16,fontWeight:c.bold?600:400,color:c.muted?"var(--color-text-secondary)":"var(--color-text-primary)"}}>{c.v}</div>
-                  </div>
-                ))}
-              </div>
-            );
-          })()}
-
-          {hskRAs.length===0?(
-            <div style={{fontSize:12,color:"var(--color-text-secondary)",fontStyle:"italic"}}>No room attendants — check Setup.</div>
-          ):(
-            <div style={{overflowX:"auto"}}>
-              <table style={{...tbl,tableLayout:"auto"}}>
-                <thead>
-                  <tr style={{background:"var(--color-background-secondary)",borderBottom:bd}}>
-                    <th style={{textAlign:"left",padding:"7px 10px",fontWeight:500,fontSize:12,minWidth:150}}>Housekeeper</th>
-                    {["Checkout","Stayover","Deep Clean","Renovation","DND","Total","Mins","MPOR","vs Budget"].map(h=>(
-                      <th key={h} style={{textAlign:"center",padding:"7px 6px",fontWeight:500,fontSize:11,
-                        color:h==="DND"?"var(--color-text-secondary)":"inherit"}}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {hskRAs.map(emp=>{
-                    const a=getA(actualsISO,emp.id);
-                    const counted=cntd(a);
-                    const mpor=counted>0&&a.mins>0?Math.round(a.mins/counted):0;
-                    const pos=plan.departments.find(d=>d.id==="housekeeping")?.positions.find(p=>p.id===emp.posId);
-                    const budMpr=pos?.mpr||30;
-                    const diff=mpor>0?mpor-budMpr:null;
-                    const NI=(field)=>(
-                      <input type="number" min="0" value={a[field]||""}
-                        onChange={e=>setA(actualsISO,emp.id,field,e.target.value)}
-                        style={{width:48,textAlign:"center",padding:"4px 2px",fontSize:12}}/>
-                    );
-                    return(
-                      <tr key={emp.id} style={{borderBottom:bd}}>
-                        <td style={{padding:"6px 10px",fontWeight:500,fontSize:12}}>{emp.name}</td>
-                        <td style={{padding:"4px 5px",textAlign:"center"}}>{NI("checkout")}</td>
-                        <td style={{padding:"4px 5px",textAlign:"center"}}>{NI("stayover")}</td>
-                        <td style={{padding:"4px 5px",textAlign:"center"}}>{NI("deepClean")}</td>
-                        <td style={{padding:"4px 5px",textAlign:"center"}}>{NI("renovation")}</td>
-                        <td style={{padding:"4px 5px",textAlign:"center"}}>{NI("dnd")}</td>
-                        <td style={{padding:"4px 5px",textAlign:"center",fontWeight:500}}>{totRm(a)||"—"}</td>
-                        <td style={{padding:"4px 5px",textAlign:"center"}}>
-                          <input type="number" min="0" value={a.mins||""}
-                            onChange={e=>setA(actualsISO,emp.id,"mins",e.target.value)}
-                            style={{width:55,textAlign:"center",padding:"4px 2px",fontSize:12}}/>
-                        </td>
-                        <td style={{padding:"4px 5px",textAlign:"center",fontWeight:500}}>{mpor>0?mpor+" min":"—"}</td>
-                        <td style={{padding:"4px 5px",textAlign:"center",fontWeight:500,
-                          color:diff===null?"var(--color-text-secondary)":diff>5?"#dc2626":diff>0?"#d97706":"#16a34a"}}>
-                          {diff===null?"—":(diff>0?"+":"")+diff+" min"}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                  {/* Totals */}
-                  {(()=>{
-                    const allA=hskRAs.map(e=>getA(actualsISO,e.id));
-                    const T={checkout:0,stayover:0,deepClean:0,renovation:0,dnd:0,mins:0};
-                    allA.forEach(a=>{T.checkout+=(a.checkout||0);T.stayover+=(a.stayover||0);
-                      T.deepClean+=(a.deepClean||0);T.renovation+=(a.renovation||0);
-                      T.dnd+=(a.dnd||0);T.mins+=(a.mins||0);});
-                    const tc=T.checkout+T.stayover+T.deepClean+T.renovation;
-                    const aM=tc>0&&T.mins>0?Math.round(T.mins/tc):0;
-                    return(
-                      <tr style={{background:"var(--color-background-secondary)",borderTop:bd}}>
-                        <td style={{padding:"6px 10px",fontWeight:600,fontSize:12}}>Total</td>
-                        {["checkout","stayover","deepClean","renovation","dnd"].map(f=>(
-                          <td key={f} style={{textAlign:"center",padding:"6px",fontWeight:500}}>{T[f]||0}</td>
-                        ))}
-                        <td style={{textAlign:"center",padding:"6px",fontWeight:600}}>{tc+T.dnd||0}</td>
-                        <td style={{textAlign:"center",padding:"6px",fontWeight:500}}>{T.mins||0}</td>
-                        <td style={{textAlign:"center",padding:"6px",fontWeight:600}}>{aM>0?aM+" min":"—"}</td>
-                        <td style={{textAlign:"center",color:"var(--color-text-secondary)"}}>—</td>
-                      </tr>
-                    );
-                  })()}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ════ SETUP ════ */}
-      {screen==="setup"&&(
-        <div style={{padding:"12px"}}>
-          <div style={{display:"flex",gap:6,marginBottom:12}}>
-            {["employees","shifts","laborplan"].map(t=>(
-              <button key={t} onClick={()=>setStab(t)}
-                style={{fontSize:11,padding:"4px 10px",fontWeight:stab===t?500:400,
-                  background:stab===t?"var(--color-background-secondary)":"transparent",
-                  border:stab===t?"0.5px solid var(--color-border-primary)":bd}}>
-                {t==="laborplan"?"Labor plan":t==="shifts"?"Shift list":"Employees"}
-              </button>
-            ))}
-          </div>
-
-          {/* Employees */}
-          {stab==="employees"&&(
-            <div>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-                <div style={{fontSize:12,color:"var(--color-text-secondary)"}}>{emps.length} employees</div>
-                <button onClick={()=>{setEmpForm({name:"",deptId:"",posId:""});setEmpMod({mode:"add"});}}
-                  style={{fontSize:12,fontWeight:500,padding:"5px 12px"}}>+ Add employee</button>
-              </div>
-              {plan.departments.map(dept=>{
-                const de=emps.filter(e=>e.deptId===dept.id);
-                if(!de.length)return null;
-                return(
-                  <div key={dept.id} style={{marginBottom:6,border:bd,borderRadius:"var(--border-radius-md)",overflow:"hidden"}}>
-                    <div style={{padding:"6px 10px",background:"var(--color-background-secondary)",fontWeight:500,fontSize:12}}>
-                      {dept.name} <span style={{fontWeight:400,color:"var(--color-text-secondary)"}}>({de.length})</span>
-                    </div>
-                    {de.map(emp=>{
-                      const pos=dept.positions.find(p=>p.id===emp.posId);
-                      return(
-                        <div key={emp.id} style={{display:"grid",gridTemplateColumns:"1fr auto",
-                          alignItems:"center",gap:8,padding:"7px 10px",borderTop:bd,fontSize:12}}>
-                          <div style={{minWidth:0}}>
-                            <span style={{fontWeight:500}}>{emp.name}</span>
-                            <span style={{color:"var(--color-text-secondary)",marginLeft:8,fontSize:11}}>{pos?.name}</span>
-                          </div>
-                          <div style={{display:"flex",gap:5,flexShrink:0}}>
-                            <button onClick={()=>{setEmpForm({name:emp.name,deptId:emp.deptId,posId:emp.posId});setEmpMod({mode:"edit",emp});}}
-                              style={{fontSize:11,padding:"3px 9px"}}>Edit</button>
-                            <button onClick={()=>setConfirmDel(emp.id)}
-                              style={{fontSize:11,padding:"3px 9px",color:"#dc2626",
-                                border:"1px solid #fca5a5",borderRadius:6,background:"#fff5f5",cursor:"pointer"}}>
-                              Remove
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Shift list */}
-          {stab==="shifts"&&(
-            <div>
-              <div style={{fontSize:12,color:"var(--color-text-secondary)",marginBottom:10}}>
-                Remove shifts you don't use or add custom ones.
-              </div>
-              <div style={{border:bd,borderRadius:"var(--border-radius-md)",overflow:"hidden",marginBottom:12}}>
-                {shifts.map((sh,i)=>(
-                  <div key={sh.id} style={{display:"flex",alignItems:"center",justifyContent:"space-between",
-                    padding:"7px 12px",borderBottom:i<shifts.length-1?bd:"none",fontSize:12}}>
-                    <div><span style={{fontWeight:500}}>{sh.label}</span>
-                      <span style={{color:"var(--color-text-secondary)",marginLeft:8}}>{sh.hours}h</span></div>
-                    <button onClick={()=>saveShifts(shifts.filter(s=>s.id!==sh.id))}
-                      style={{fontSize:11,padding:"2px 8px",color:"#dc2626",
-                        border:"1px solid #fca5a5",borderRadius:5,background:"#fff5f5",cursor:"pointer"}}>Remove</button>
-                  </div>
-                ))}
-              </div>
-              <div style={{fontSize:12,fontWeight:500,marginBottom:8}}>Add custom shift</div>
-              <div style={{display:"flex",gap:6,alignItems:"flex-end"}}>
-                <div style={{flex:2}}>
-                  <label style={{fontSize:11,color:"var(--color-text-secondary)",display:"block",marginBottom:3}}>Label</label>
-                  <input value={cShiftForm.label} onChange={e=>setCShiftForm(f=>({...f,label:e.target.value}))}
-                    placeholder="6a – 2p" style={{width:"100%",boxSizing:"border-box",padding:"7px 10px",
-                    border:"1px solid #d1d5db",borderRadius:7,fontSize:12}}/>
-                </div>
-                <div style={{flex:1}}>
-                  <label style={{fontSize:11,color:"var(--color-text-secondary)",display:"block",marginBottom:3}}>Hours</label>
-                  <input type="number" min="1" max="12" step="0.5" value={cShiftForm.hours}
-                    onChange={e=>setCShiftForm(f=>({...f,hours:e.target.value}))}
-                    placeholder="8" style={{width:"100%",boxSizing:"border-box",padding:"7px 10px",
-                    border:"1px solid #d1d5db",borderRadius:7,fontSize:12}}/>
-                </div>
-                <button onClick={async()=>{
-                  if(!cShiftForm.label||!cShiftForm.hours)return;
-                  await saveShifts([...shifts,{id:`sc_${Date.now()}`,label:cShiftForm.label.trim(),hours:parseFloat(cShiftForm.hours)}]);
-                  setCShiftForm({label:"",hours:""});
-                }} disabled={!cShiftForm.label||!cShiftForm.hours}
-                  style={{padding:"7px 14px",fontWeight:500}}>Add</button>
-              </div>
-            </div>
-          )}
-
-          {/* Labor plan */}
-          {stab==="laborplan"&&(
-            <div>
-              <div style={{fontSize:11,color:"var(--color-text-secondary)",marginBottom:10,
-                background:"var(--color-background-secondary)",padding:"8px 10px",borderRadius:"var(--border-radius-md)"}}>
-                Click any position row to edit. Changes save automatically.
-              </div>
-              {plan.departments.map(dept=>(
-                <div key={dept.id} style={{marginBottom:6,border:bd,borderRadius:"var(--border-radius-md)",overflow:"hidden"}}>
-                  <div style={{padding:"6px 10px",background:"var(--color-background-secondary)",fontWeight:500,fontSize:12}}>{dept.name}</div>
-                  {dept.positions.map(pos=>{
-                    const key=`${dept.id}_${pos.id}`, open=editingPos===key;
-                    return(
-                      <div key={pos.id} style={{borderTop:bd}}>
-                        <div onClick={()=>setEditingPos(open?null:key)}
-                          style={{display:"flex",justifyContent:"space-between",alignItems:"center",
-                                  padding:"7px 10px",cursor:"pointer",fontSize:12}}>
-                          <div style={{display:"flex",alignItems:"center",gap:5}}>
-                            <span style={{fontWeight:500}}>{pos.name}</span>
-                            {pos.salaried&&<span style={{fontSize:10,background:"var(--color-background-info)",
-                              color:"var(--color-text-info)",padding:"1px 6px",borderRadius:4}}>Salaried</span>}
-                            <span style={{fontSize:10,background:"var(--color-background-secondary)",
-                              color:"var(--color-text-secondary)",padding:"1px 6px",borderRadius:4}}>{pos.type}</span>
-                          </div>
-                          <div style={{display:"flex",alignItems:"center",gap:6}}>
-                            <span style={{color:"var(--color-text-secondary)",fontSize:11}}>
-                              {pos.label||(typeof pos.dailyHours==="object"?"M–F 8h":pos.dailyHours+"h/day")}
-                            </span>
-                            <i className={`ti ti-chevron-${open?"up":"down"}`} style={{fontSize:12,color:"var(--color-text-secondary)"}} aria-hidden="true"/>
-                          </div>
-                        </div>
-                        {open&&(
-                          <div style={{padding:"10px 14px 12px",background:"var(--color-background-secondary)",borderTop:bd}}>
-                            {pos.type==="fixed"&&typeof pos.dailyHours==="number"&&(
-                              <div style={{display:"flex",alignItems:"center",gap:8}}>
-                                <label style={{fontSize:11,color:"var(--color-text-secondary)",minWidth:130}}>Hours per day</label>
-                                <input type="number" min="0" step="0.25" value={pos.dailyHours}
-                                  onChange={e=>updatePos(dept.id,pos.id,"dailyHours",e.target.value)}
-                                  style={{width:80,textAlign:"center",padding:"5px",border:"1px solid #d1d5db",borderRadius:6}}/>
-                              </div>
-                            )}
-                            {pos.type==="variable"&&pos.mpr!=null&&!pos.fn&&(
-                              <div style={{display:"flex",alignItems:"center",gap:8}}>
-                                <label style={{fontSize:11,color:"var(--color-text-secondary)",minWidth:130}}>Minutes per room</label>
-                                <input type="number" min="0" step="1" value={pos.mpr||""}
-                                  onChange={e=>updatePos(dept.id,pos.id,"mpr",e.target.value)}
-                                  style={{width:80,textAlign:"center",padding:"5px",border:"1px solid #d1d5db",borderRadius:6}}/>
-                              </div>
-                            )}
-                            {(pos.fn==="fdc"||typeof pos.dailyHours==="object")&&(
-                              <div style={{fontSize:11,color:"var(--color-text-secondary)"}}>Formula-based — not editable here.</div>
-                            )}
-                            <div style={{fontSize:10,color:"var(--color-text-secondary)",marginTop:6}}>Saves automatically.</div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* ════ SHIFT MODAL ════ */}
-      {shiftMod&&(
-        <Modal onClose={()=>setShiftMod(null)}
-          title={`${shiftMod.emp.name} · ${wkDayNames[wkISOs.indexOf(shiftMod.iso)]} ${fmtD(shiftMod.iso)}`}
-          width={310}>
-          {shiftMod.pos.type==="variable"&&(
-            <div style={{fontSize:12,color:"#2563eb",fontWeight:500,marginBottom:10,marginTop:-6}}>
-              Budget: {calcStd(shiftMod.pos,wkDayNames[wkISOs.indexOf(shiftMod.iso)],getFc(shiftMod.iso)).toFixed(1)}h
-            </div>
-          )}
-          <div style={{fontSize:10,fontWeight:600,color:"#9ca3af",marginBottom:6,textTransform:"uppercase",letterSpacing:"0.07em"}}>Select shift</div>
-          <div style={{display:"flex",flexDirection:"column",gap:4,marginBottom:14}}>
-            {shifts.map(t=>{
-              const cur=getS(shiftMod.emp.id,shiftMod.pos.id,shiftMod.iso);
-              const sel=cur?.label===t.label;
-              return(
-                <button key={t.id} onClick={()=>{setS(shiftMod.emp.id,shiftMod.pos.id,shiftMod.iso,t);setShiftMod(null);}}
-                  style={{display:"flex",justifyContent:"space-between",alignItems:"center",
-                          padding:"9px 12px",fontSize:13,cursor:"pointer",
-                          background:sel?"#2563eb":"#f9fafb",color:sel?"#ffffff":"#111827",
-                          border:sel?"1px solid #2563eb":"1px solid #e5e7eb",
-                          borderRadius:8,fontWeight:sel?600:400}}>
-                  <span>{t.label}</span>
-                  <span style={{fontSize:12,color:sel?"rgba(255,255,255,0.75)":"#6b7280",marginLeft:8}}>
-                    {lunchDeduct?`${Math.max(0,t.hours-0.5)}h (–30m)`:t.hours+"h"}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div style={{fontSize:10,fontWeight:600,color:"#9ca3af",marginBottom:6,textTransform:"uppercase",letterSpacing:"0.07em"}}>Custom hours</div>
-          <div style={{display:"flex",gap:6,marginBottom:14}}>
-            <input type="number" min="0.5" step="0.5" placeholder="e.g. 6.5" value={customH}
-              onChange={e=>setCustomH(e.target.value)}
-              style={{flex:1,fontSize:13,padding:"7px 10px",border:"1px solid #d1d5db",borderRadius:7,color:"#111827"}}/>
-            <button onClick={()=>{const h=parseFloat(customH);if(!isNaN(h)&&h>0){
-              setS(shiftMod.emp.id,shiftMod.pos.id,shiftMod.iso,{id:"custom",label:`${h}h custom`,hours:h});
-              setShiftMod(null);}}}
-              disabled={!customH}
-              style={{fontWeight:500,padding:"7px 14px",background:"#2563eb",color:"#fff",
-                      border:"none",borderRadius:7,cursor:"pointer",fontSize:13}}>Apply</button>
-          </div>
-          <button onClick={()=>{setS(shiftMod.emp.id,shiftMod.pos.id,shiftMod.iso,null);setShiftMod(null);}}
-            style={{width:"100%",padding:"9px",color:"#dc2626",background:"#fff",
-              border:"1px solid #fca5a5",borderRadius:8,fontSize:13,cursor:"pointer"}}>
-            Remove shift
-          </button>
-        </Modal>
-      )}
-
-      {/* ════ EMP MODAL ════ */}
-      {empMod&&(
-        <Modal onClose={()=>setEmpMod(null)} title={empMod.mode==="add"?"Add employee":"Edit employee"}>
-          <Lbl>Full name</Lbl>
-          <FInp value={empForm.name} onChange={e=>setEmpForm(f=>({...f,name:e.target.value}))} placeholder="LAST, FIRST"/>
-          <Lbl>Department</Lbl>
-          <FSel value={empForm.deptId} onChange={e=>setEmpForm(f=>({...f,deptId:e.target.value,posId:""}))}>
-            <option value="">Select…</option>
-            {plan.departments.map(d=><option key={d.id} value={d.id}>{d.name}</option>)}
-          </FSel>
-          <Lbl>Position</Lbl>
-          <FSel value={empForm.posId} onChange={e=>setEmpForm(f=>({...f,posId:e.target.value}))} disabled={!empForm.deptId}>
-            <option value="">Select…</option>
-            {(plan.departments.find(d=>d.id===empForm.deptId)?.positions||[]).map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
-          </FSel>
-          <div style={{display:"flex",gap:8,marginTop:4}}>
-            <button onClick={()=>setEmpMod(null)} style={{flex:1}}>Cancel</button>
-            <button onClick={doSaveEmp} disabled={!empForm.name||!empForm.deptId||!empForm.posId}
-              style={{flex:2,fontWeight:500,background:"#2563eb",color:"#fff",border:"none",
-                      borderRadius:7,padding:"8px",cursor:"pointer",fontSize:13}}>
-              {empMod.mode==="add"?"Add employee":"Save changes"}
-            </button>
-          </div>
-        </Modal>
-      )}
-
-      {/* ════ CONFIRM DELETE ════ */}
-      {confirmDel&&(()=>{
-        const emp=emps.find(e=>e.id===confirmDel);
-        return(
-          <Modal onClose={()=>setConfirmDel(null)} title="Remove employee" width={300}>
-            <p style={{fontSize:13,color:"#374151",marginBottom:16}}>
-              Remove <strong>{emp?.name}</strong>? This cannot be undone.
-            </p>
-            <div style={{display:"flex",gap:8}}>
-              <button onClick={()=>setConfirmDel(null)} style={{flex:1}}>Cancel</button>
-              <button onClick={()=>{saveEmps(emps.filter(e=>e.id!==confirmDel));setConfirmDel(null);}}
-                style={{flex:1,fontWeight:500,background:"#dc2626",color:"#fff",border:"none",
-                  borderRadius:7,padding:"8px",cursor:"pointer",fontSize:13}}>Remove</button>
-            </div>
-          </Modal>
-        );
-      })()}
-    </div>
-  );
+      </div>
+    </div>`;
+  }
+  return "";
 }
 
+// ── Event handlers ────────────────────────────────────────────────────────────
+function attachEvents(){ /* handlers are inline onclick */ }
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
-  </script>
+window.switchTab = t => { state.tab=t; render(); };
+window.setSetupTab = t => { state.setupTab=t; render(); };
+window.prevWeek = () => { state.sunISO=addD(state.sunISO,-7); render(); };
+window.nextWeek = () => { state.sunISO=addD(state.sunISO,7); render(); };
+window.toggleDept = id => { state.expanded[id]=!state.expanded[id]; render(); };
+window.toggleLunch = v => { state.lunch=v; ss("lunch",v); render(); };
+window.setActualsDay = iso => { state.actualsDay=iso; render(); };
+window.closeModal = () => { state.modal=null; render(); };
+
+window.setFc = (iso,field,val) => {
+  if(!state.fc[iso]) state.fc[iso]={};
+  state.fc[iso][field]=parseFloat(val)||0;
+  ss("fc",state.fc); render();
+};
+
+window.setAct = (iso,eid,field,val) => {
+  setActual(iso,eid,field,val); render();
+};
+
+window.openShiftModal = (eid,pid,iso) => {
+  const emp=state.emps.find(e=>e.id===eid);
+  state.modal={type:"shift",eid,pid,iso,empName:emp?.name||""};
+  render();
+};
+
+window.applyShift = (sid,label,h) => {
+  const m=state.modal;
+  setShift(m.eid,m.pid,m.iso,{id:sid,label,h});
+  state.modal=null; render();
+};
+
+window.applyCustomShift = () => {
+  const h=parseFloat(document.getElementById("custom-h")?.value);
+  if(isNaN(h)||h<=0) return;
+  const m=state.modal;
+  setShift(m.eid,m.pid,m.iso,{id:"custom",label:`${h}h custom`,h});
+  state.modal=null; render();
+};
+
+window.removeShiftEntry = () => {
+  const m=state.modal;
+  setShift(m.eid,m.pid,m.iso,null);
+  state.modal=null; render();
+};
+
+window.openEmpModal = (empId) => {
+  state.modal={type:"emp",empId};
+  render();
+};
+
+window.refreshPosOptions = () => {
+  const dept=document.getElementById("emp-dept")?.value;
+  const sel=document.getElementById("emp-pos");
+  if(!sel) return;
+  const positions=dept?state.plan.find(d=>d.id===dept)?.positions||[]:[];
+  sel.innerHTML=`<option value="">Select…</option>`+positions.map(p=>`<option value="${p.id}">${p.name}</option>`).join("");
+};
+
+window.saveEmp = (empId) => {
+  const name=document.getElementById("emp-name")?.value.trim().toUpperCase();
+  const dept=document.getElementById("emp-dept")?.value;
+  const pos=document.getElementById("emp-pos")?.value;
+  if(!name||!dept||!pos) return alert("Please fill all fields.");
+  if(empId){
+    state.emps=state.emps.map(e=>e.id===empId?{...e,name,dept,pos}:e);
+  } else {
+    state.emps.push({id:`e_${Date.now()}`,name,dept,pos});
+  }
+  ss("emps",state.emps);
+  state.modal=null; render();
+};
+
+window.confirmDelEmp = (empId) => {
+  const emp=state.emps.find(e=>e.id===empId);
+  state.modal={type:"confirm",empId,empName:emp?.name||""};
+  render();
+};
+
+window.doDeleteEmp = (empId) => {
+  state.emps=state.emps.filter(e=>e.id!==empId);
+  ss("emps",state.emps);
+  state.modal=null; render();
+};
+
+window.removeShift = (sid) => {
+  state.shifts=state.shifts.filter(s=>s.id!==sid);
+  ss("shifts",state.shifts); render();
+};
+
+window.addCustomShift = () => {
+  const label=document.getElementById("cs-label")?.value.trim();
+  const h=parseFloat(document.getElementById("cs-hours")?.value);
+  if(!label||isNaN(h)) return;
+  state.shifts.push({id:`sc_${Date.now()}`,label,h});
+  ss("shifts",state.shifts); render();
+};
+
+window.updatePosH = (did,pid,val) => {
+  state.plan=state.plan.map(d=>d.id!==did?d:{...d,positions:d.positions.map(p=>p.id!==pid?p:{...p,h:parseFloat(val)||0})});
+  ss("plan",state.plan);
+};
+
+window.updatePosMpr = (did,pid,val) => {
+  state.plan=state.plan.map(d=>d.id!==did?d:{...d,positions:d.positions.map(p=>p.id!==pid?p:{...p,mpr:parseFloat(val)||0})});
+  ss("plan",state.plan);
+};
+
+// ── Export CSV ────────────────────────────────────────────────────────────────
+window.exportCSV = () => {
+  const isos=wkISOs();
+  const yr=new Date(isos[0]+"T12:00:00").getFullYear();
+  const dn=isos.map(iso=>dayName(iso));
+  const headers=["Department","Employee","Position",...dn.map((d,i)=>`${d} ${fmtD(isos[i])}`),"Total Hrs"];
+  const rows=[headers];
+  // Occ block
+  rows.push([]);
+  rows.push(["","","",...dn.map((d,i)=>`${d} ${fmtD(isos[i])}`)]);
+  rows.push(["Rooms Occupied","","",...isos.map(iso=>getFc(iso).rooms||0)]);
+  rows.push(["Checkouts",     "","", ...isos.map(iso=>getFc(iso).checkouts||0)]);
+  rows.push(["Stayovers",     "","", ...isos.map(iso=>getFc(iso).stayovers||0)]);
+  rows.push(["Occupancy %",   "","", ...isos.map(iso=>(getFc(iso).occupancy||"")+"%")]);
+  rows.push([]);
+  rows.push(headers);
+  state.plan.forEach(dept=>{
+    state.emps.filter(e=>e.dept===dept.id).forEach(emp=>{
+      const pos=dept.positions.find(p=>p.id===emp.pos);
+      const shifts=isos.map(iso=>getShift(emp.id,pos?.id,iso)?.label||"Off");
+      const wkH=isos.reduce((s,iso)=>s+effH(getShift(emp.id,pos?.id,iso)),0);
+      rows.push([dept.name,emp.name,pos?.name||"",...shifts,wkH.toFixed(1)]);
+    });
+  });
+
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=`DES_Schedule_${isos[0]}.csv`;
+  a.click();
+};
+
+// ── Print ─────────────────────────────────────────────────────────────────────
+window.printSchedule = () => {
+  const isos=wkISOs();
+  const dn=isos.map(iso=>dayName(iso));
+  const dh=dn.map((d,i)=>`<th>${d}<br/><span style="font-weight:400">${fmtD(isos[i])}</span></th>`).join("");
+  const occRows=["Rooms Occupied","Checkouts","Stayovers","Occupancy %"].map((lb,i)=>{
+    const vals=isos.map(iso=>[getFc(iso).rooms,getFc(iso).checkouts,getFc(iso).stayovers,(getFc(iso).occupancy||"")+"%"][i]||0);
+    return`<tr><td style="background:#dbeafe;color:#1e40af;font-weight:600">${lb}</td>${vals.map(v=>`<td style="text-align:center;background:#eff6ff">${v}</td>`).join("")}</tr>`;
+  }).join("");
+  const empRows=[];
+  state.plan.forEach(dept=>{
+    state.emps.filter(e=>e.dept===dept.id).forEach(emp=>{
+      const pos=dept.positions.find(p=>p.id===emp.pos);
+      empRows.push(`<tr><td style="color:#6b7280;font-size:10px">${dept.name}</td><td><b>${emp.name}</b></td><td style="color:#6b7280">${pos?.name||""}</td>${isos.map(iso=>{const s=getShift(emp.id,pos?.id,iso);return`<td style="text-align:center${s?";color:#1d4ed8;font-weight:500":""}">${s?s.label:"—"}</td>`;}).join("")}</tr>`);
+    });
+  });
+  const html=`<html><head><title>DES Schedule</title>
+  <style>body{font-family:Arial,sans-serif;font-size:11px;margin:16px}h2{margin:0 0 2px}p.sub{color:#6b7280;margin:0 0 10px}table{border-collapse:collapse;width:100%;margin-bottom:8px}th,td{border:1px solid #e5e7eb;padding:4px 6px}th{background:#f3f4f6;font-weight:600;font-size:10px}tr:nth-child(even) td{background:#fafafa}@media print{.noprint{display:none}@page{size:landscape;margin:10mm}}</style>
+  </head><body>
+  <h2>Embassy Suites Dallas Near the Galleria — Weekly Schedule</h2>
+  <p class="sub">Week of ${fmtFull(isos[0])} – ${fmtFull(isos[6])}</p>
+  <table><thead><tr><th colspan="3" style="background:#dbeafe;color:#1e40af">Occupancy Forecast</th>${dh}</tr></thead><tbody>${occRows}</tbody></table>
+  <table><thead><tr><th>Dept</th><th>Employee</th><th>Position</th>${dh}</tr></thead><tbody>${empRows.join("")}</tbody></table>
+  <button class="noprint" onclick="window.print()" style="margin-top:10px;padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer">Print / Save as PDF</button>
+  </body></html>`;
+  const w=window.open("","_blank"); w.document.write(html); w.document.close();
+};
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+render();
+</script>
 </body>
 </html>
