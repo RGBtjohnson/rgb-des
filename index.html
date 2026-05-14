@@ -101,40 +101,51 @@ const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
 const DEFAULT_PLAN = [
   {id:"admin",name:"Admin & General",positions:[
-    {id:"gm",   name:"General Manager",         type:"fixed",h:5.71,sal:true},
-    {id:"acct1",name:"Accountant",               type:"fixed",hByDay:{Sun:0,Mon:8,Tue:8,Wed:8,Thu:8,Fri:8,Sat:0}},
+    {id:"gm",    name:"General Manager",  type:"fixed",h:5.71,sal:true},
+    {id:"acct1", name:"Accountant 1",     type:"fixed",hByDay:{Sun:0,Mon:8,Tue:8,Wed:8,Thu:8,Fri:8,Sat:0}},
+    {id:"secofc",name:"Security Officer", type:"fixed",h:8},
+  ]},
+  {id:"hospitality",name:"Hospitality",positions:[
+    {id:"bkfstck",name:"Breakfast Cook",        type:"fixed",h:6},
+    {id:"hospatt",name:"Hospitality Attendant", type:"fixed",h:18},
   ]},
   {id:"beverage",name:"F&B – Beverage",positions:[
     {id:"bar",name:"Bartender",type:"fixed",h:6},
   ]},
   {id:"food",name:"F&B – Food",positions:[
-    {id:"cook",name:"Cook AM",type:"fixed",h:6},
+    {id:"cook2",name:"Line Cook 2",type:"fixed",h:6},
+    {id:"cook3",name:"Line Cook 3",type:"fixed",h:6},
   ]},
   {id:"maint",name:"Repair & Maintenance",positions:[
-    {id:"ceng",name:"Chief Engineer",       type:"fixed",h:5.71,sal:true},
-    {id:"meng",name:"Maintenance Engineer", type:"fixed",h:8},
+    {id:"ceng",name:"Chief Engineer",     type:"fixed",h:5.71,sal:true},
+    {id:"eng1",name:"Engineers 1 Hourly", type:"fixed",h:8},
+    {id:"eng2",name:"Engineers II",       type:"fixed",h:8},
+    {id:"eng3",name:"Engineers III",      type:"fixed",h:8},
   ]},
   {id:"fo",name:"Rooms – Front Office",positions:[
-    {id:"fdc", name:"Guest Service Rep",  type:"fdc",  label:"Tiered: ≤66=10.3h, ≤122=12.3h, ≤177=15.3h, 177+=18.3h"},
-    {id:"fom", name:"Front Desk Manager", type:"fixed",h:5.71,sal:true},
-    {id:"naud",name:"Night Auditor",       type:"fixed",h:8},
+    {id:"fdc", name:"Front Desk Clerk",    type:"fixed",h:16},
+    {id:"fom", name:"Front Office Manager",type:"fixed",h:5.71,sal:true},
+    {id:"naud",name:"Night Auditor",        type:"fixed",h:8},
   ]},
-  {id:"laundry",name:"Rooms – Laundry",positions:[
-    {id:"latt",name:"Laundry Attendant",type:"var",mpr:5,basis:"prev",label:"5 min/room (prev day)"},
+  {id:"laundry",name:"Rooms – House Laundry",positions:[
+    {id:"latt",name:"Laundry Attendant",type:"var",mpr:6,basis:"prev",label:"6 min/room (prev day)"},
   ]},
   {id:"hsk",name:"Rooms – Housekeeping",positions:[
-    {id:"exhk",  name:"Executive Housekeeper",    type:"fixed",h:5.71,sal:true},
-    {id:"exhkhr",name:"Exec Housekeeper Hourly",  type:"var",mpr:4,  basis:"prev",     label:"4 min/room (prev day)"},
-    {id:"hpfix", name:"Houseperson (Fixed)",       type:"fixed",h:10},
-    {id:"hpvar", name:"Houseperson (Variable)",    type:"var",mpr:5,  basis:"rooms",    label:"5 min/room sold"},
-    {id:"raco",  name:"Room Attendant – Checkout", type:"var",mpr:30, basis:"checkouts",label:"30 min/checkout"},
-    {id:"raso",  name:"Room Attendant – Stayover", type:"var",mpr:15, basis:"stayovers",label:"15 min/stayover"},
+    {id:"exhk",   name:"Executive Housekeeper",     type:"fixed",h:5.71,sal:true},
+    {id:"exhk2",  name:"Executive Housekeeper 2",   type:"fixed",h:5.71,sal:true},
+    {id:"hskfsup",name:"Hskp Floor Supervisor",     type:"var",mpr:3.5,basis:"prev",label:"3.5 min/room (prev day)"},
+    {id:"hskman", name:"Hskp Houseman",              type:"var",mpr:7,  basis:"prev",label:"7 min/room (prev day)"},
+    {id:"raco",   name:"Room Attendant – Checkout",  type:"mprDay",
+     mprByDay:{Sun:45,Mon:32,Tue:32,Wed:32,Thu:32,Fri:35,Sat:35},basis:"checkouts",
+     label:"MPR: M-Th 32, Fri 35, Sat 35, Sun 45 min/checkout"},
+    {id:"raso",   name:"Room Attendant – Stayover",  type:"var",mpr:15,basis:"stayovers",label:"15 min/stayover"},
+    {id:"radc",   name:"Room Attendant – Deep Clean",type:"var",mpr:50,basis:"deepCleans",label:"50 min/deep clean"},
   ]},
   {id:"sales",name:"Sales & Marketing",positions:[
-    {id:"dos",name:"Director of Sales",           type:"fixed",h:5.71,sal:true},
-    {id:"sco",name:"Sales & Service Coordinator", type:"fixed",hByDay:{Sun:0,Mon:8,Tue:8,Wed:8,Thu:8,Fri:8,Sat:0}},
+    {id:"dos",name:"Director of Sales & Marketing",type:"fixed",h:5.71,sal:true},
+    {id:"sco",name:"Sales Admin 2",                type:"fixed",hByDay:{Sun:0,Mon:8,Tue:8,Wed:8,Thu:8,Fri:8,Sat:0}},
   ]},
-];
+]
 
 const DEFAULT_EMPS = [
   {id:"e1", name:"SELBY, DONNA M",            dept:"admin",   pos:"gm"},
@@ -201,6 +212,7 @@ let state = {
   plan: ls("plan", DEFAULT_PLAN),
   shifts: ls("shifts", DEFAULT_SHIFTS),
   lunch: ls("lunch", true),
+  adpActuals: ls("adpActuals", {}),
   expanded: {},
   actualsDay: null,
   modal: null,  // {type, ...data}
@@ -208,7 +220,10 @@ let state = {
 
 function getSun(iso){
   const d = iso ? new Date(iso+"T12:00:00") : new Date();
-  d.setDate(d.getDate()-d.getDay()); return d.toISOString().slice(0,10);
+  // Week starts Saturday
+  const day = d.getDay();
+  const diff = day === 6 ? 0 : day + 1;
+  d.setDate(d.getDate()-diff); return d.toISOString().slice(0,10);
 }
 function addD(iso,n){const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
 function fmtD(iso){const d=new Date(iso+"T12:00:00");return`${d.getMonth()+1}/${d.getDate()}`;}
@@ -225,8 +240,14 @@ function stdH(pos, iso){
   const dn = dayName(iso);
   if(pos.type==="fixed") return pos.hByDay ? (pos.hByDay[dn]||0) : (pos.h||0);
   if(pos.type==="fdc")   return fdcH(fc.rooms||0);
+  // Day-specific MPR (Room Attendant checkout)
+  if(pos.type==="mprDay"){
+    const mpr = pos.mprByDay ? (pos.mprByDay[dn]||32) : 32;
+    const v = fc.checkouts||0;
+    return (v*mpr)/60;
+  }
   const b = pos.basis;
-  const v = b==="prev"?fc.prev:b==="rooms"?fc.rooms:b==="checkouts"?fc.checkouts:b==="stayovers"?fc.stayovers:0;
+  const v = b==="prev"?fc.prev:b==="rooms"?fc.rooms:b==="checkouts"?fc.checkouts:b==="stayovers"?fc.stayovers:b==="deepCleans"?fc.deepCleans:0;
   return ((v||0)*(pos.mpr||0))/60;
 }
 
@@ -327,6 +348,7 @@ function buildForecast(isos){
     {k:"rooms",lb:"Rooms sold"},
     {k:"checkouts",lb:"Checkouts"},
     {k:"stayovers",lb:"Stayovers"},
+    {k:"deepCleans",lb:"Deep cleans (forecast)"},
     {k:"occupancy",lb:"Occupancy %"},
   ];
   const dHeaders = isos.map((iso,i)=>`<th>${dayName(iso)}<br><span style="font-weight:400;color:#6b7280;font-size:10px">${fmtD(iso)}</span></th>`).join("");
@@ -429,6 +451,20 @@ function buildReview(isos){
   return `${kpis}
   <table><thead><tr><th style="text-align:left">Department</th>${dHeaders}</tr></thead>
   <tbody>${deptRows}${mporRow}</tbody></table>
+  <div style="margin-top:16px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
+    <div style="padding:8px 12px;background:#f9fafb;font-weight:500;font-size:12px;border-bottom:1px solid #e5e7eb">
+      📥 Upload ADP Actuals (end of week)
+    </div>
+    <div style="padding:12px">
+      <p style="font-size:11px;color:#6b7280;margin-bottom:10px">Upload your ADP weekly punch CSV to compare scheduled hours vs actual hours worked.</p>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <input type="file" id="adp-file" accept=".csv,.xls,.xlsx" style="flex:1;font-size:11px"/>
+        <button class="btn-primary" onclick="loadADPFile()">Load</button>
+        <button onclick="clearActuals()" style="font-size:11px;color:#dc2626;border-color:#fca5a5">Clear</button>
+      </div>
+      <div id="adp-results"></div>
+    </div>
+  </div>
   <div class="export-row">
     <button onclick="switchTab('schedule')">← Back</button>
     <button onclick="printSchedule()" style="border-color:#d1d5db">🖨 Print / PDF</button>
@@ -808,6 +844,90 @@ window.printSchedule = () => {
   </body></html>`;
   const w=window.open("","_blank"); w.document.write(html); w.document.close();
 };
+
+// ── ADP Actuals Upload ────────────────────────────────────────────────────────
+window.loadADPFile = () => {
+  const file = document.getElementById("adp-file")?.files[0];
+  if(!file) return alert("Please select a CSV file first.");
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const text = e.target.result;
+    const lines = text.split("\n").map(l=>l.split(",").map(c=>c.replace(/^"|"$/g,"").trim()));
+    // Look for employee name and total hours columns
+    // ADP format typically: Employee Name, Employee ID, ..., Total Hours
+    const actuals = {};
+    lines.forEach(row => {
+      if(row.length < 2) return;
+      const name = row[0]?.toUpperCase().trim();
+      // Find a numeric hours value — try last few columns
+      let hrs = null;
+      for(let i=row.length-1;i>=1;i--){
+        const v=parseFloat(row[i]);
+        if(!isNaN(v)&&v>0&&v<80){ hrs=v; break; }
+      }
+      if(name && hrs !== null && name.includes(",")) {
+        actuals[name] = (actuals[name]||0) + hrs;
+      }
+    });
+    state.adpActuals = actuals;
+    ss("adpActuals", actuals);
+    showADPResults(actuals);
+  };
+  reader.readAsText(file);
+};
+
+window.clearActuals = () => {
+  state.adpActuals = {};
+  ss("adpActuals",{});
+  document.getElementById("adp-results").innerHTML = "";
+};
+
+function showADPResults(actuals) {
+  const isos = wkISOs();
+  const matched = [], unmatched = [];
+  state.emps.forEach(emp => {
+    const dept = state.plan.find(d=>d.id===emp.dept);
+    const pos = dept?.positions.find(p=>p.id===emp.pos);
+    const schedH = isos.reduce((s,iso)=>s+effH(getShift(emp.id,pos?.id,iso)),0);
+    const actualH = actuals[emp.name] || null;
+    if(actualH !== null) {
+      const diff = actualH - schedH;
+      matched.push({name:emp.name, dept:dept?.name||"", sched:schedH, actual:actualH, diff});
+    } else {
+      unmatched.push(emp.name);
+    }
+  });
+
+  const totalSched = matched.reduce((s,r)=>s+r.sched,0);
+  const totalActual = matched.reduce((s,r)=>s+r.actual,0);
+  const totalDiff = totalActual - totalSched;
+  const diffClass = totalDiff>4?"ou-over":totalDiff>1?"ou-warn":totalDiff<-0.5?"ou-neg":"ou-pos";
+
+  const rows = matched.map(r=>{
+    const dc = r.diff>4?"ou-over":r.diff>1?"ou-warn":r.diff<-0.5?"ou-neg":"ou-pos";
+    return`<tr><td style="font-size:11px">${r.name}</td><td style="font-size:10px;color:#6b7280">${r.dept}</td>
+    <td style="text-align:center">${r.sched.toFixed(1)}</td>
+    <td style="text-align:center;font-weight:500">${r.actual.toFixed(1)}</td>
+    <td class="${dc}" style="text-align:center;font-weight:600">${r.diff>0?"+":""}${r.diff.toFixed(1)}</td></tr>`;
+  }).join("");
+
+  const html = `
+  <div class="kpi-grid" style="margin-bottom:10px">
+    <div class="kpi-card"><div class="kpi-label">Matched employees</div><div class="kpi-value">${matched.length}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total scheduled hrs</div><div class="kpi-value">${totalSched.toFixed(1)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total actual hrs</div><div class="kpi-value">${totalActual.toFixed(1)}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Variance</div><div class="kpi-value ${diffClass}">${totalDiff>0?"+":""}${totalDiff.toFixed(1)}</div></div>
+  </div>
+  <div style="overflow-x:auto">
+  <table><thead><tr><th style="text-align:left">Employee</th><th style="text-align:left">Dept</th><th>Scheduled</th><th>Actual</th><th>Variance</th></tr></thead>
+  <tbody>${rows}</tbody>
+  <tfoot><tr style="background:#f9fafb;font-weight:600"><td colspan="2">Total</td><td style="text-align:center">${totalSched.toFixed(1)}</td><td style="text-align:center">${totalActual.toFixed(1)}</td><td class="${diffClass}" style="text-align:center">${totalDiff>0?"+":""}${totalDiff.toFixed(1)}</td></tr></tfoot>
+  </table></div>
+  ${unmatched.length?`<p style="font-size:10px;color:#9ca3af;margin-top:8px">${unmatched.length} employee(s) not matched in ADP file: ${unmatched.slice(0,5).join(", ")}${unmatched.length>5?"...":""}</p>`:""}`;
+
+  const el = document.getElementById("adp-results");
+  if(el) el.innerHTML = html;
+}
 
 // ── Boot ──────────────────────────────────────────────────────────────────────
 render();
